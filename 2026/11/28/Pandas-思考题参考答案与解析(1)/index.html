@@ -1,0 +1,1088 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/image/%E9%BB%91%E6%B4%9E.png">
+  <link rel="icon" href="/image/%E9%BB%91%E6%B4%9E.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="AuroraHiker">
+  <meta name="keywords" content="技术,博客,编程,生信">
+  
+    <meta name="description" content="这篇博客是 Pandas 思考题：从 API 使用者到开发者 的配套答案解析第一部分。感谢各位读者一路跟随本系列教程学习到这里。参考答案部分只展示笔者的解法；解法并不唯一，只要输入、处理、输出和边界条件均逻辑自洽，并能得到正确结果即可。 在本文中，笔者希望最终呈现的不仅是参考答案本身，还包括笔者更常用的一套 debug 思路与方法，以及如何借助已有知识解决待解决问题的思路。 建议先完成 Pytho">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Pandas 思考题参考答案与解析(1)">
+<meta property="og:url" content="https://aurorahiker.github.io/2026/11/28/Pandas-%E6%80%9D%E8%80%83%E9%A2%98%E5%8F%82%E8%80%83%E7%AD%94%E6%A1%88%E4%B8%8E%E8%A7%A3%E6%9E%90(1)/index.html">
+<meta property="og:site_name" content="AuroraHiker’s Code Trail">
+<meta property="og:description" content="这篇博客是 Pandas 思考题：从 API 使用者到开发者 的配套答案解析第一部分。感谢各位读者一路跟随本系列教程学习到这里。参考答案部分只展示笔者的解法；解法并不唯一，只要输入、处理、输出和边界条件均逻辑自洽，并能得到正确结果即可。 在本文中，笔者希望最终呈现的不仅是参考答案本身，还包括笔者更常用的一套 debug 思路与方法，以及如何借助已有知识解决待解决问题的思路。 建议先完成 Pytho">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://aurorahiker.github.io/Pandas%E6%95%99%E7%A8%8B/%E7%AC%AC%E4%B8%80%E9%A2%98irisi%E8%BE%93%E5%87%BA%E7%BB%93%E6%9E%9C.png">
+<meta property="og:image" content="https://aurorahiker.github.io/Pandas%E6%95%99%E7%A8%8B/usecols%E5%8E%9F%E5%A7%8B%E4%BB%A3%E7%A0%811.png">
+<meta property="og:image" content="https://aurorahiker.github.io/Pandas%E6%95%99%E7%A8%8B/usecols%E5%8E%9F%E5%A7%8B%E4%BB%A3%E7%A0%81.png">
+<meta property="article:published_time" content="2026-11-27T22:00:00.000Z">
+<meta property="article:modified_time" content="2026-11-27T22:25:09.180Z">
+<meta property="article:author" content="AuroraHiker">
+<meta property="article:tag" content="Python 入门">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://aurorahiker.github.io/Pandas%E6%95%99%E7%A8%8B/%E7%AC%AC%E4%B8%80%E9%A2%98irisi%E8%BE%93%E5%87%BA%E7%BB%93%E6%9E%9C.png">
+  
+  
+  
+  <title>Pandas 思考题参考答案与解析(1) - AuroraHiker’s Code Trail</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"aurorahiker.github.io","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>AuroraHiker’s Code Trail</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>首页</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>归档</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>分类</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>标签</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>关于</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>搜索</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="开灯"
+               data-label-dark="关灯">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">关灯</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="Pandas 思考题参考答案与解析(1)"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-author" aria-hidden="true"></i>
+        AuroraHiker
+      </span>
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-11-28 06:00" pubdate>
+          2026年11月28日 早上
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          12k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          103 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">Pandas 思考题参考答案与解析(1)</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>这篇博客是 <a href="/2026/07/20/Pandas-%E6%80%9D%E8%80%83%E9%A2%98%EF%BC%9A%E4%BB%8E-API-%E4%BD%BF%E7%94%A8%E8%80%85%E5%88%B0%E5%BC%80%E5%8F%91%E8%80%85/" title="Pandas 思考题：从 API 使用者到开发者">Pandas 思考题：从 API 使用者到开发者</a> 的配套答案解析第一部分。感谢各位读者一路跟随本系列教程学习到这里。参考答案部分只展示笔者的解法；解法并不唯一，只要输入、处理、输出和边界条件均逻辑自洽，并能得到正确结果即可。</p>
+<p>在本文中，笔者希望最终呈现的不仅是参考答案本身，还包括笔者更常用的一套 debug 思路与方法，以及如何借助已有知识解决待解决问题的思路。</p>
+<p>建议先完成 <a href="/2026/08/11/Python-%E5%85%A5%E9%97%A8%EF%BC%9A%E9%9B%B6%E5%9F%BA%E7%A1%80%E7%BC%96%E7%A8%8B%E9%80%9F%E9%80%9A%E6%8C%87%E5%8D%97/" title="Python 入门：零基础编程速通指南">Python 入门：零基础编程速通指南</a> 和 <a href="/2026/07/17/Pandas-%E7%AE%80%E6%98%8E%E6%95%99%E7%A8%8B/" title="Pandas 简明教程">Pandas 简明教程</a>，或已掌握相关知识，并在完成习题后再阅读参考答案系列。直接查看答案会削弱习题的训练效果。</p>
+<hr>
+<h2 id="第-1-题"><a href="#第-1-题" class="headerlink" title="第 1 题"></a>第 1 题</h2><p>第一题是纠错题，旨在带领大家有意识地锻炼 debug 能力。为此，笔者在代码中“全面挖坑”，连注释部分也不例外。因为当一段代码出现 bug 时，这段代码的注释不一定正确；如果开发者理解无误、注释也一定正确，那它本就不该出现 bug。</p>
+<h3 id="1-1-题干解析"><a href="#1-1-题干解析" class="headerlink" title="1.1 题干解析"></a>1.1 题干解析</h3><blockquote>
+<p>已知 <code>iris</code> 数据集实际只包含 <strong>5 列</strong>数据 (萼片长、萼片宽、花瓣长、花瓣宽、品种) 。如下方代码所示，该数据已被保存为 <strong>制表符分隔 (.tsv)</strong> 的文件。</p>
+<p><strong>要求</strong>：请找出下列代码中的错误代码，并指明报错的具体原因。</p>
+</blockquote>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-comment"># 数据来源与保存 (读者无需修改此段)</span><br><span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd<br><span class="hljs-keyword">import</span> seaborn <span class="hljs-keyword">as</span> sns<br>iris = sns.load_dataset(<span class="hljs-string">&#x27;iris&#x27;</span>)<br>iris.to_csv(<span class="hljs-string">&#x27;iris.tsv&#x27;</span>, sep=<span class="hljs-string">&#x27;\t&#x27;</span>, index=<span class="hljs-literal">False</span>)  <span class="hljs-comment"># 保存为 tsv</span><br></code></pre></td></tr></table></figure>
+
+<p>在第一段准备代码中，尽管笔者标注了“读者无需修改”，且整体逻辑正确，但也埋下了两个会导致后续代码报错的坑：</p>
+<ul>
+<li><code>&#39;iris.tsv&#39;, sep=&#39;\t&#39;</code> 分隔符为制表符 ‘\t’，保存格式和扩展名均为‘tsv’；</li>
+<li><code>index=False</code> 没有导出行索引列</li>
+</ul>
+<p>所以，这段代码导出的文件如下：</p>
+<p><img src="/Pandas%E6%95%99%E7%A8%8B/%E7%AC%AC%E4%B8%80%E9%A2%98irisi%E8%BE%93%E5%87%BA%E7%BB%93%E6%9E%9C.png" srcset="/img/loading.gif" lazyload alt="iris 导出结果"></p>
+<p>因此，代码段 A、B 在读取阶段都只能以 TSV 格式读取，并依次得到sepal_length、sepal_width、petal_length、petal_width、species五列。</p>
+<h3 id="1-2-代码段-A-修改"><a href="#1-2-代码段-A-修改" class="headerlink" title="1.2 代码段 A 修改"></a>1.2 代码段 A 修改</h3><p><strong>修改 1：调整读取格式与列数</strong></p>
+<p>由题干解析可知，读取文件时应改为 TSV 格式，并且不再包含 id 列。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-comment"># 代码段 A 原文</span><br>df_custom = pd.read_csv(<br>    <span class="hljs-string">&#x27;iris.csv&#x27;</span>,<br>    names=[<span class="hljs-string">&#x27;id&#x27;</span>, <span class="hljs-string">&#x27;SL&#x27;</span>, <span class="hljs-string">&#x27;SW&#x27;</span>, <span class="hljs-string">&#x27;PL&#x27;</span>, <span class="hljs-string">&#x27;PW&#x27;</span>, <span class="hljs-string">&#x27;SP&#x27;</span>],  <span class="hljs-comment"># 为全部 6 列命名</span><br>    usecols=[<span class="hljs-string">&#x27;id&#x27;</span>, <span class="hljs-string">&#x27;SL&#x27;</span>, <span class="hljs-string">&#x27;SP&#x27;</span>],                  <span class="hljs-comment"># 按新列名筛选 (此时 usecols 传入列表)</span><br>    index_col=<span class="hljs-string">&#x27;id&#x27;</span>,                               <span class="hljs-comment"># 将 &#x27;id&#x27; 列设为行索引 (可直接传列名)</span><br>    dtype=&#123;<span class="hljs-string">&#x27;SL&#x27;</span>: <span class="hljs-built_in">float</span>, <span class="hljs-string">&#x27;SP&#x27;</span>: <span class="hljs-built_in">str</span>&#125;<br>)<br><span class="hljs-built_in">print</span>(df_custom.head())<br></code></pre></td></tr></table></figure>
+
+<p>修正文件格式并去除 id 列后：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-comment"># 代码段 A 修改1 </span><br>df_custom = pd.read_csv(<br>    <span class="hljs-string">&#x27;iris.tsv&#x27;</span>,<br>    sep=<span class="hljs-string">&#x27;\t&#x27;</span>,<br>    names=[ <span class="hljs-string">&#x27;SL&#x27;</span>, <span class="hljs-string">&#x27;SW&#x27;</span>, <span class="hljs-string">&#x27;PL&#x27;</span>, <span class="hljs-string">&#x27;PW&#x27;</span>, <span class="hljs-string">&#x27;SP&#x27;</span>],  <br>    usecols=[<span class="hljs-string">&#x27;SL&#x27;</span>, <span class="hljs-string">&#x27;SP&#x27;</span>],<br>    dtype=&#123;<span class="hljs-string">&#x27;SL&#x27;</span>: <span class="hljs-built_in">float</span>, <span class="hljs-string">&#x27;SP&#x27;</span>: <span class="hljs-built_in">str</span>&#125;<br>)<br><span class="hljs-built_in">print</span>(df_custom.head())<br></code></pre></td></tr></table></figure>
+
+<p><strong>修改 2：设置<code>header</code>参数</strong></p>
+<p>完成读取列数与格式修改后，又出现如下报错：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs text">ValueError: could not convert string to float: &#x27;sepal_length&#x27;<br></code></pre></td></tr></table></figure>
+
+<p>报错信息表示：无法将字符串 ‘sepal_length’ 转换为浮点数。但 ‘sepal_length’ 明明是列名，理应不参与类型强制转换，为什么会变成待转换的值呢？我们去掉类型强制转换后再运行一次，查看导入结果：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-comment"># 代码段 A</span><br><span class="hljs-comment"># 去掉变量类型强制转换的尝试</span><br>df_custom = pd.read_csv(<br>    <span class="hljs-string">&#x27;iris.tsv&#x27;</span>,<br>    sep=<span class="hljs-string">&#x27;\t&#x27;</span>,<br>    names=[ <span class="hljs-string">&#x27;SL&#x27;</span>, <span class="hljs-string">&#x27;SW&#x27;</span>, <span class="hljs-string">&#x27;PL&#x27;</span>, <span class="hljs-string">&#x27;PW&#x27;</span>, <span class="hljs-string">&#x27;SP&#x27;</span>]<br>    usecols=[<span class="hljs-string">&#x27;SL&#x27;</span>, <span class="hljs-string">&#x27;SP&#x27;</span>]<br>)<br></code></pre></td></tr></table></figure>
+
+<p>导入结果如下，预期中的表头变成了第一行数据：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>SL</th>
+<th>SP</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td>sepal_length</td>
+<td>species</td>
+</tr>
+<tr>
+<td>1</td>
+<td>5.1</td>
+<td>setosa</td>
+</tr>
+<tr>
+<td>2</td>
+<td>4.9</td>
+<td>setosa</td>
+</tr>
+<tr>
+<td>3</td>
+<td>4.7</td>
+<td>setosa</td>
+</tr>
+<tr>
+<td>4</td>
+<td>4.6</td>
+<td>setosa</td>
+</tr>
+<tr>
+<td>5</td>
+<td>5.0</td>
+<td>setosa</td>
+</tr>
+<tr>
+<td>6</td>
+<td>5.4</td>
+<td>setosa</td>
+</tr>
+<tr>
+<td>7</td>
+<td>4.6</td>
+<td>setosa</td>
+</tr>
+<tr>
+<td>8</td>
+<td>5.0</td>
+<td>setosa</td>
+</tr>
+<tr>
+<td>9</td>
+<td>4.4</td>
+<td>setosa</td>
+</tr>
+</tbody></table>
+<p>问题似乎出在 header 参数上，于是查阅其官方定义<sup id="ref-readcsv-doc"><a href="#fn-readcsv-doc">[1]</a></sup>：</p>
+<p>header 的取值范围: int，int 序列，’infer’ 或 None，默认 ‘infer’。</p>
+<p>而默认值的infer解释如下：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs text">&#x27;infer&#x27; (default): equivalent to header=0 when no names are passed, otherwise equivalent to header=None.<br></code></pre></td></tr></table></figure>
+
+<p>我们通常将这一默认参数理解为 <code>header = 0</code>，这是一个部分正确的理解。由官方文档可知，当未传入 <code>names</code> 参数时，<code>header = 0</code>；传入 <code>names</code> 时则等价于 <code>header = None</code>。</p>
+<p>因此，需要显式指定 <code>header = 0</code>：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-comment"># 代码段 A 修改 2 </span><br>df_custom = pd.read_csv(<br>    <span class="hljs-string">&#x27;iris.tsv&#x27;</span>,<br>    sep=<span class="hljs-string">&#x27;\t&#x27;</span>,<br>    header = <span class="hljs-number">0</span>,<br>    names=[ <span class="hljs-string">&#x27;SL&#x27;</span>, <span class="hljs-string">&#x27;SW&#x27;</span>, <span class="hljs-string">&#x27;PL&#x27;</span>, <span class="hljs-string">&#x27;PW&#x27;</span>, <span class="hljs-string">&#x27;SP&#x27;</span>],  <br>    usecols=[<span class="hljs-string">&#x27;SL&#x27;</span>, <span class="hljs-string">&#x27;SP&#x27;</span>],<br>    dtype=&#123;<span class="hljs-string">&#x27;SL&#x27;</span>: <span class="hljs-built_in">float</span>, <span class="hljs-string">&#x27;SP&#x27;</span>: <span class="hljs-built_in">str</span>&#125;<br>)<br><span class="hljs-built_in">print</span>(df_custom.head())<br></code></pre></td></tr></table></figure>
+
+<p>修改至此，代码段 A 即可顺利运行并完成导入。</p>
+<h3 id="1-3-代码段-B-修改"><a href="#1-3-代码段-B-修改" class="headerlink" title="1.3 代码段 B 修改"></a>1.3 代码段 B 修改</h3><p><strong>修改 1：调整导入格式、列数与 <code>header</code></strong></p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-comment"># 代码段 B 原文</span><br>df_custom = pd.read_csv(<br>    <span class="hljs-string">&#x27;iris.csv&#x27;</span>,<br>    usecols=[<span class="hljs-number">0</span>, <span class="hljs-number">1</span>, <span class="hljs-number">5</span>],          <span class="hljs-comment"># 先筛选出第 1 列 (id)、第 2 列 (sepal_length) 和第 6 列 (species)</span><br>    names=[<span class="hljs-string">&#x27;id&#x27;</span>, <span class="hljs-string">&#x27;SL&#x27;</span>, <span class="hljs-string">&#x27;SP&#x27;</span>],   <span class="hljs-comment"># 为筛选出的三列依次命名 (必须与 usecols 的列数一致)</span><br>    index_col=<span class="hljs-number">0</span>,                <span class="hljs-comment"># 将第一列 (id) 设为行索引</span><br>    dtype=&#123;<span class="hljs-string">&#x27;SL&#x27;</span>: <span class="hljs-built_in">float</span>, <span class="hljs-string">&#x27;SP&#x27;</span>: <span class="hljs-built_in">str</span>&#125;   <span class="hljs-comment"># 指定类型</span><br>)<br><span class="hljs-built_in">print</span>(df_custom.head())<br></code></pre></td></tr></table></figure>
+
+<p>与代码段 A 相同，先去除id列，并将读取格式改为 TSV。需要注意的是，原文错误地认为存在 <code>index</code> 列，且该列占据了第一列；因此按数字指定列时，原文的整体列序号后移了一位，修改过程中需要相应调整序号。此外，由于指定了 <code>names</code> 参数，还需设置 <code>header=0</code>。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-comment"># 代码段 B 修改1</span><br>df_custom = pd.read_csv(<br>    <span class="hljs-string">&#x27;iris.tsv&#x27;</span>,<br>    sep=<span class="hljs-string">&#x27;\t&#x27;</span>,<br>    header = <span class="hljs-number">0</span>,<br>    usecols=[<span class="hljs-number">0</span>,<span class="hljs-number">4</span>],          <br>    names=[<span class="hljs-string">&#x27;SL&#x27;</span>, <span class="hljs-string">&#x27;SP&#x27;</span>],<br>    dtype=&#123;<span class="hljs-string">&#x27;SL&#x27;</span>: <span class="hljs-built_in">float</span>, <span class="hljs-string">&#x27;SP&#x27;</span>: <span class="hljs-built_in">str</span>&#125;<br>)<br><span class="hljs-built_in">print</span>(df_custom.head())<br></code></pre></td></tr></table></figure>
+
+<p>至此，代码即可顺利运行。</p>
+<h3 id="1-4-附录：names-usecols-的组合策略与函数设计的底层逻辑"><a href="#1-4-附录：names-usecols-的组合策略与函数设计的底层逻辑" class="headerlink" title="1.4 附录：names + usecols 的组合策略与函数设计的底层逻辑"></a>1.4 附录：names + usecols 的组合策略与函数设计的底层逻辑</h3><p>细心的读者可能已经发现，代码段 A、B 调用 <code>names</code> + <code>usecols</code> 组合的逻辑不同。</p>
+<p>在代码段 A 中，似乎是先重命名，再根据新列名抽取列：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-comment"># 代码段 A 节选</span><br>names=[ <span class="hljs-string">&#x27;SL&#x27;</span>, <span class="hljs-string">&#x27;SW&#x27;</span>, <span class="hljs-string">&#x27;PL&#x27;</span>, <span class="hljs-string">&#x27;PW&#x27;</span>, <span class="hljs-string">&#x27;SP&#x27;</span>],<br>usecols=[<span class="hljs-string">&#x27;SL&#x27;</span>, <span class="hljs-string">&#x27;SP&#x27;</span>]<br></code></pre></td></tr></table></figure>
+
+<p>但代码段 B 中，似乎是先抽取，再重命名：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-comment"># 代码段 B 节选</span><br>usecols=[<span class="hljs-number">0</span>,<span class="hljs-number">4</span>],          <br>names=[<span class="hljs-string">&#x27;SL&#x27;</span>, <span class="hljs-string">&#x27;SP&#x27;</span>]<br></code></pre></td></tr></table></figure>
+
+<p>并且，A 调用时 <code>names</code> 参数在前；B 调用时 <code>names</code> 参数在后，难道函数中参数调用的顺序会引起操作顺序的变化，进而影响结果吗？</p>
+<p>为了验证这个猜测，我们调换代码段 A、B 中 <code>names</code> + <code>usecols</code> 组合顺序，研究是否会引发结果差异：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-comment"># 代码段 A 调换 names + usecols 组合顺序</span><br>df_custom = pd.read_csv(<br>    <span class="hljs-string">&#x27;iris.tsv&#x27;</span>,<br>    sep=<span class="hljs-string">&#x27;\t&#x27;</span>,<br>    header = <span class="hljs-number">0</span>,<br>    usecols=[<span class="hljs-string">&#x27;SL&#x27;</span>, <span class="hljs-string">&#x27;SP&#x27;</span>],<br>    names=[ <span class="hljs-string">&#x27;SL&#x27;</span>, <span class="hljs-string">&#x27;SW&#x27;</span>, <span class="hljs-string">&#x27;PL&#x27;</span>, <span class="hljs-string">&#x27;PW&#x27;</span>, <span class="hljs-string">&#x27;SP&#x27;</span>],  <br>    dtype=&#123;<span class="hljs-string">&#x27;SL&#x27;</span>: <span class="hljs-built_in">float</span>, <span class="hljs-string">&#x27;SP&#x27;</span>: <span class="hljs-built_in">str</span>&#125;<br>)<br><span class="hljs-built_in">print</span>(df_custom.head())<br></code></pre></td></tr></table></figure>
+
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-comment"># 代码段 B 调换 names + usecols 组合顺序</span><br>df_custom = pd.read_csv(<br>    <span class="hljs-string">&#x27;iris.tsv&#x27;</span>,<br>    sep=<span class="hljs-string">&#x27;\t&#x27;</span>,<br>    header = <span class="hljs-number">0</span>,<br>    names=[<span class="hljs-string">&#x27;SL&#x27;</span>, <span class="hljs-string">&#x27;SP&#x27;</span>],<br>    usecols=[<span class="hljs-number">0</span>,<span class="hljs-number">4</span>],          <br>    dtype=&#123;<span class="hljs-string">&#x27;SL&#x27;</span>: <span class="hljs-built_in">float</span>, <span class="hljs-string">&#x27;SP&#x27;</span>: <span class="hljs-built_in">str</span>&#125;<br>)<br><span class="hljs-built_in">print</span>(df_custom.head())<br></code></pre></td></tr></table></figure>
+
+<p>这两段代码都能正常运行，并且结果一致：</p>
+<table>
+<thead>
+<tr>
+<th>idex</th>
+<th>SL</th>
+<th>SP</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td>5.1</td>
+<td>setosa</td>
+</tr>
+<tr>
+<td>1</td>
+<td>4.9</td>
+<td>setosa</td>
+</tr>
+<tr>
+<td>2</td>
+<td>4.7</td>
+<td>setosa</td>
+</tr>
+<tr>
+<td>3</td>
+<td>4.6</td>
+<td>setosa</td>
+</tr>
+<tr>
+<td>4</td>
+<td>5.0</td>
+<td>setosa</td>
+</tr>
+</tbody></table>
+<p>这说明并不是组合顺序引发了结果差异。并且，Python 的关键字参数调用顺序本来就不应该影响语义；从开发者和使用者的效率来看，如果参数调用顺序会引发结果差异，那么一个拥有 30 个参数的函数就会产生多种不同顺序的组合，大大增加使用者和开发者的认知与维护负担，这是不必要的内耗。那么，为何会出现这种逻辑差异呢？</p>
+<p>我们再尝试用原列名调用并重命名：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><code class="hljs python">df_custom = pd.read_csv(<br>    <span class="hljs-string">&#x27;iris.tsv&#x27;</span>,<br>    sep=<span class="hljs-string">&#x27;\t&#x27;</span>,<br>    header = <span class="hljs-number">0</span>, <br>    names=[<span class="hljs-string">&#x27;SL&#x27;</span>, <span class="hljs-string">&#x27;SP&#x27;</span>],<br>    usecols=[<span class="hljs-string">&#x27;sepal_length&#x27;</span>,<span class="hljs-string">&#x27;species&#x27;</span>],          <br>    dtype=&#123;<span class="hljs-string">&#x27;SL&#x27;</span>: <span class="hljs-built_in">float</span>, <span class="hljs-string">&#x27;SP&#x27;</span>: <span class="hljs-built_in">str</span>&#125;<br>)<br><span class="hljs-built_in">print</span>(df_custom.head())<br></code></pre></td></tr></table></figure>
+
+<p>无法顺利运行，且即使调整组合顺序，也会出现同样的报错，提示抽取参数的列名并不匹配：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs text">ValueError: Usecols do not match columns, columns expected but not found: [&#x27;sepal_length&#x27;, &#x27;species&#x27;]<br></code></pre></td></tr></table></figure>
+
+<p>再尝试用完整的命名、坐标取列并调整参数顺序：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><code class="hljs python">df_custom = pd.read_csv(<br>    <span class="hljs-string">&#x27;iris.tsv&#x27;</span>,<br>    sep=<span class="hljs-string">&#x27;\t&#x27;</span>,<br>    header = <span class="hljs-number">0</span>, <br>    names=[ <span class="hljs-string">&#x27;SL&#x27;</span>, <span class="hljs-string">&#x27;SW&#x27;</span>, <span class="hljs-string">&#x27;PL&#x27;</span>, <span class="hljs-string">&#x27;PW&#x27;</span>, <span class="hljs-string">&#x27;SP&#x27;</span>],<br>    usecols=[<span class="hljs-number">0</span>,<span class="hljs-number">4</span>],          <br>    dtype=&#123;<span class="hljs-string">&#x27;SL&#x27;</span>: <span class="hljs-built_in">float</span>, <span class="hljs-string">&#x27;SP&#x27;</span>: <span class="hljs-built_in">str</span>&#125;<br>)<br><span class="hljs-built_in">print</span>(df_custom.head())<br></code></pre></td></tr></table></figure>
+
+<p>无论参数顺序如何，都能正确运行：</p>
+<table>
+<thead>
+<tr>
+<th>idex</th>
+<th>SL</th>
+<th>SP</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td>5.1</td>
+<td>setosa</td>
+</tr>
+<tr>
+<td>1</td>
+<td>4.9</td>
+<td>setosa</td>
+</tr>
+<tr>
+<td>2</td>
+<td>4.7</td>
+<td>setosa</td>
+</tr>
+<tr>
+<td>3</td>
+<td>4.6</td>
+<td>setosa</td>
+</tr>
+<tr>
+<td>4</td>
+<td>5.0</td>
+<td>setosa</td>
+</tr>
+</tbody></table>
+<p>经过以上尝试，大家或许已经有所猜想：按列名抽取与按列号抽取的代码逻辑很可能并不相同。更准确地说，按列号抽取的过程似乎与列重命名无关，而按列名抽取则似乎基于列重命名后的结果。其本质是函数底层逻辑的差异，而非参数调用顺序的差异。</p>
+<p>以上推断完全基于我们自己的调试结果，我们可以通过查阅官方文档来确认该推断是否成立。当然，上述过程主要是为了展示笔者调试的过程与思路；在实际日常开发中，可以直接通过阅读官方文档解决问题。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs text"># 官方文档原文<br>usecols: Sequence of Hashable or Callable, optional<br><br>Subset of columns to select, denoted either by column labels or column indices. If list-like, all elements must either be positional (i.e. integer indices into the document columns) or strings that correspond to column names provided either by the user in names or inferred from the document header row(s). If names are given, the document header row(s) are not taken into account. For example, a valid list-like usecols parameter would be [0, 1, 2] or [&#x27;foo&#x27;, &#x27;bar&#x27;, &#x27;baz&#x27;]. Element order is ignored, so usecols=[0, 1] is the same as [1, 0]. To instantiate a DataFrame from data with element order preserved use pd.read_csv(data, usecols=[&#x27;foo&#x27;, &#x27;bar&#x27;])[[&#x27;foo&#x27;, &#x27;bar&#x27;]] for columns in [&#x27;foo&#x27;, &#x27;bar&#x27;] order or pd.read_csv(data, usecols=[&#x27;foo&#x27;, &#x27;bar&#x27;])[[&#x27;bar&#x27;, &#x27;foo&#x27;]] for [&#x27;bar&#x27;, &#x27;foo&#x27;] order.<br><br>If callable, the callable function will be evaluated against the column names, returning names where the callable function evaluates to True. An example of a valid callable argument would be lambda x: x.upper() in [&#x27;AAA&#x27;, &#x27;BBB&#x27;, &#x27;DDD&#x27;]. Using this parameter results in much faster parsing time and lower memory usage.<br></code></pre></td></tr></table></figure>
+
+<p>这段文字表明：一旦通过 <code>names</code> 指定列名，原表头即失效。此外，<code>usecols</code> 中元素的顺序会被忽略，输出列顺序仍按原始列顺序排列；但文档并未说明其实现顺序。</p>
+<p>因此，要进一步确认这一问题，只能查看原始代码<sup id="ref-pandas-source"><a href="#fn-pandas-source">[2]</a></sup>。从调用 <code>usecols</code> 功能的原始代码可见，当传入 <code>names</code> 时，<code>names</code> 会作为第二个参数取代列名列表传入函数。</p>
+<p><img src="/Pandas%E6%95%99%E7%A8%8B/usecols%E5%8E%9F%E5%A7%8B%E4%BB%A3%E7%A0%811.png" srcset="/img/loading.gif" lazyload alt="调用 usecols 功能的原始代码"></p>
+<p><code>usecols</code> 相关函数的原始代码解析如下：从作者最初编写的注释可知，第二个参数（列名列表）仅在用户传入 <code>int</code> 列号时才会用到；结合函数逻辑来看，该参数用于比对需保留列的位置，最终统一按列位置实现功能。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">_handle_usecols</span>(<span class="hljs-params"></span><br><span class="hljs-params">    self,</span><br><span class="hljs-params">    columns: <span class="hljs-built_in">list</span>[<span class="hljs-built_in">list</span>[Scalar | <span class="hljs-literal">None</span>]], </span><br><span class="hljs-params">    usecols_key: <span class="hljs-built_in">list</span>[Scalar | <span class="hljs-literal">None</span>], </span><br><span class="hljs-params">    num_original_columns: <span class="hljs-built_in">int</span>,</span><br><span class="hljs-params"></span>) -&gt; <span class="hljs-built_in">list</span>[<span class="hljs-built_in">list</span>[Scalar | <span class="hljs-literal">None</span>]]:<br>    <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">    usecols_key 这个参数，只有在用户传了int（列号）时才不会用到。</span><br><span class="hljs-string">    &quot;&quot;&quot;</span><br>    <br>    col_indices: <span class="hljs-built_in">set</span>[<span class="hljs-built_in">int</span>] | <span class="hljs-built_in">list</span>[<span class="hljs-built_in">int</span>]<br>    <span class="hljs-comment"># 先声明一个 int 容器变量 col_indices，用来存最终确定下来的“数字下标”。</span><br><br>    <span class="hljs-keyword">if</span> <span class="hljs-variable language_">self</span>.usecols <span class="hljs-keyword">is</span> <span class="hljs-keyword">not</span> <span class="hljs-literal">None</span>:<br>        <span class="hljs-comment"># 如果用户传了 usecols 参数（比如 usecols=[0, 1] 或 [&#x27;A&#x27;, &#x27;B&#x27;]），才往下走。</span><br><br>        <span class="hljs-keyword">if</span> <span class="hljs-built_in">callable</span>(<span class="hljs-variable language_">self</span>.usecols):<br>            <span class="hljs-comment"># Python 内置函数 callable ()，用于检查一个对象是否是可调用的，如函数、类。</span><br>            <span class="hljs-comment"># 情况1：如果self.usecols可调用，用函数self._evaluate_usecols遍历所有列名，找出哪些列可保留，用True标记</span><br>            col_indices = <span class="hljs-variable language_">self</span>._evaluate_usecols(<span class="hljs-variable language_">self</span>.usecols, usecols_key)<br><br>        <span class="hljs-keyword">elif</span> <span class="hljs-built_in">any</span>(<span class="hljs-built_in">isinstance</span>(u, <span class="hljs-built_in">str</span>) <span class="hljs-keyword">for</span> u <span class="hljs-keyword">in</span> <span class="hljs-variable language_">self</span>.usecols):<br>            <span class="hljs-comment"># 情况2：只要用户传的列表里【包含至少一个字符串】。</span><br><br>            <span class="hljs-keyword">if</span> <span class="hljs-built_in">len</span>(columns) &gt; <span class="hljs-number">1</span>:<br>                <span class="hljs-comment"># 如果表头有多行（len&gt;1），强制用int，不允许用字符串，因为不知道字符串对的是哪一行。直接报错。</span><br>                <span class="hljs-keyword">raise</span> ValueError(<br>                    <span class="hljs-string">&quot;If using multiple headers, usecols must be integers.&quot;</span><br>                )<br>            <br>            col_indices = []<br>            <span class="hljs-comment"># 注释：准备一个空列表，用来装转换好的数字下标。</span><br><br>            <span class="hljs-keyword">for</span> col <span class="hljs-keyword">in</span> <span class="hljs-variable language_">self</span>.usecols:<br>                <span class="hljs-comment"># 遍历用户传进来的每一个元素。</span><br>                <br>                <span class="hljs-keyword">if</span> <span class="hljs-built_in">isinstance</span>(col, <span class="hljs-built_in">str</span>): <br>                    <span class="hljs-comment"># （对象，类型）用于判断一个对象是否是一个已知的类型</span><br>                    <span class="hljs-comment"># 如果是字符串（比如 &#x27;姓名&#x27;）。</span><br>                    <span class="hljs-keyword">try</span>:<br>                        <span class="hljs-comment"># 尝试如下操作</span><br>                        <span class="hljs-comment"># 去完整的列名清单 (usecols_key) 里找这个字符串排在第几个位置。</span><br>                        col_indices.append(usecols_key.index(col)) <br>                    <span class="hljs-keyword">except</span> ValueError:<br>                        <span class="hljs-comment"># 如果找不到（比如写了 &#x27;年龄&#x27;，但文件里只有 &#x27;年纪&#x27;），就报错。</span><br>                        <span class="hljs-variable language_">self</span>._validate_usecols_names(<span class="hljs-variable language_">self</span>.usecols, usecols_key)<br>                <span class="hljs-keyword">else</span>:<br>                    <span class="hljs-comment"># 如果是混合在里面的非字符串，（比如 [&#x27;姓名&#x27;, 2] 里的 2），直接加进去。</span><br>                    col_indices.append(col)<br><br>        <span class="hljs-keyword">else</span>:<br>            <span class="hljs-comment"># 情况3：如果全是数字（比如 [0, 2]），进这里。这是【按列号抽取】的分支。</span><br><br>            missing_usecols = [<br>                <span class="hljs-comment"># 注释：检查一下，用户传的数字是不是超出了总列数（比如文件只有3列，传了 [0, 5]）。</span><br>                col <span class="hljs-keyword">for</span> col <span class="hljs-keyword">in</span> <span class="hljs-variable language_">self</span>.usecols <span class="hljs-keyword">if</span> col &gt;= num_original_columns<br>            ]<br>            <span class="hljs-keyword">if</span> missing_usecols:<br>                <span class="hljs-comment"># 注释：如果越界了，发个警告，有的版本会直接报错。</span><br>                warnings.warn(<br>                    <span class="hljs-string">&quot;Defining usecols with out of bounds indices is deprecated &quot;</span><br>                    <span class="hljs-string">&quot;and will raise a ParserError in a future version.&quot;</span>,<br>                    FutureWarning,<br>                    stacklevel=find_stack_level(inspect.currentframe()),<br>                )<br>            <br>            col_indices = <span class="hljs-variable language_">self</span>.usecols<br>            <span class="hljs-comment"># 检查无误后，直接把用户传的数字拿来当坐标用。</span><br><br>        <span class="hljs-comment"># =========================================================</span><br>        <span class="hljs-comment"># 走到这里，不管上面是哪种情况，col_indices 里一定装满了“数字下标”了。</span><br>        <span class="hljs-comment"># 比如 [0, 2]。</span><br>        <span class="hljs-comment"># =========================================================</span><br><br>        columns = [<br>            <span class="hljs-comment"># 去遍历原本的表头（比如 [&#x27;姓名&#x27;, &#x27;年龄&#x27;, &#x27;城市&#x27;]）。</span><br>            <span class="hljs-comment"># 如果这一列的下标（i）在我们要的 col_indices 里，就把这列的名字（n）留下。</span><br>            [n <span class="hljs-keyword">for</span> i, n <span class="hljs-keyword">in</span> <span class="hljs-built_in">enumerate</span>(column) <span class="hljs-keyword">if</span> i <span class="hljs-keyword">in</span> col_indices]<br>            <span class="hljs-keyword">for</span> column <span class="hljs-keyword">in</span> columns<br>        ]<br><br>        <span class="hljs-variable language_">self</span>._col_indices = <span class="hljs-built_in">sorted</span>(col_indices)<br>        <span class="hljs-comment"># 把确定下来的数字下标（排序后）保存起来。后面的代码会拿着这串数字去读文件里的真实数据。</span><br><br>    <span class="hljs-keyword">return</span> columns<br>    <span class="hljs-comment"># 返回被过滤后的表头。</span><br></code></pre></td></tr></table></figure>
+
+<p>以上函数最终实际传回的参数有两项：</p>
+<ol>
+<li>显式return：<code>columns</code>，即过滤后的表头，<code>str</code> 列表；</li>
+<li>通过类变量隐式返回：<code>self._col_indices</code> 储存保留列的列号；</li>
+</ol>
+<p>此外，从调用方的引用代码可见，作者并未保留或使用显式返回的过滤后表头，而是使用了隐式返回的列下标。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-comment"># 调用 usecols 功能的原始代码节选</span><br>                <span class="hljs-keyword">if</span> <span class="hljs-variable language_">self</span>.usecols <span class="hljs-keyword">is</span> <span class="hljs-keyword">not</span> <span class="hljs-literal">None</span>:<br>                    <span class="hljs-comment"># Set _use_cols. We don&#x27;t store columns because they are</span><br>                    <span class="hljs-comment"># overwritten.</span><br>                    <span class="hljs-variable language_">self</span>._handle_usecols(columns, names, num_original_columns) <span class="hljs-comment">#并未保留返回的表头</span><br>                <span class="hljs-keyword">else</span>:<br>                    num_original_columns = <span class="hljs-built_in">len</span>(names)<br><br>                <span class="hljs-comment"># 可见此处使用的是返回的坐标</span><br>                <span class="hljs-keyword">if</span> <span class="hljs-variable language_">self</span>._col_indices <span class="hljs-keyword">is</span> <span class="hljs-keyword">not</span> <span class="hljs-literal">None</span> <span class="hljs-keyword">and</span> <span class="hljs-built_in">len</span>(names) != <span class="hljs-built_in">len</span>(<br>                    <span class="hljs-variable language_">self</span>._col_indices<br>                ):<br>                    <span class="hljs-comment"># 情况 1：当新列名和过滤后的列数不等，根据坐标挑选新列名给保留后的列命名</span><br>                    columns = [[names[i] <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-built_in">sorted</span>(<span class="hljs-variable language_">self</span>._col_indices)]]<br>                <span class="hljs-keyword">else</span>:<br>                    <span class="hljs-comment"># 情况2：当二者等长，直接命名。</span><br>                    columns = [names]<br></code></pre></td></tr></table></figure>
+
+<p>总的来说，代码段 B 的调用方式很像“一个‘bug’跑不了，一堆‘bug’反而正确运行”。当然，我们至今仍无法确定这是否为作者有意为之；总之，这是一个有趣的特性，一个不会产生恶性 bug 的分支情况：</p>
+<ol>
+<li>因为保留的列用坐标表示，所以无需检索 <code>names</code>，使得该参数没有因与列数不对应而报错；</li>
+<li>因为在过滤后才重命名，二者意外地等长，最终成功正确命名。</li>
+</ol>
+<p><img src="/Pandas%E6%95%99%E7%A8%8B/usecols%E5%8E%9F%E5%A7%8B%E4%BB%A3%E7%A0%81.png" srcset="/img/loading.gif" lazyload alt="附录：usecols 相关函数的原始代码"></p>
+<h3 id="1-5-附录：如何查阅包的源码？"><a href="#1-5-附录：如何查阅包的源码？" class="headerlink" title="1.5 附录：如何查阅包的源码？"></a>1.5 附录：如何查阅包的源码？</h3><p>首先需明确一点：我们查阅源码通常并非为了学习源码或帮助作者完善代码，而只是为了解答自己的困惑，例如官方文档和常见教程中未曾回答的问题，就像 1.4 节那样。这也意味着，我们不需要逐行阅读和理解源码，只需快速定位到令我们困惑的功能及其代码位置。</p>
+<p>其次，不同版本的包源码存在差异，例如 pandas 不同版本之间必然有所差别。因此，开始查阅之前，务必确认自己所用包的版本。</p>
+<p>我们可以借助 AI 工具帮助找到对应位置的源码。以 1.4 节为例，我查到自己使用的 pandas 是 2.3.0 版本，因此可以向任意可联网的 AI 提问：pandas 2.3.0 版本的包中，与 <code>usecols</code> 实现相关的代码在哪里？请给出对应的仓库位置，并指出它位于哪个函数的第几行。</p>
+<p>同样，当我们受上下文所限、无法快速读懂原始代码时，也可以使用 AI 工具查阅对应函数、帮助逐行理解，甚至直接给出原因，例如：请帮我找出代码段 A 和 B（此处记得粘贴对应代码）在 pandas 2.3.0 中产生逻辑差异的底层代码位置，并加以解析。</p>
+<p>但一定要人工检查、确认并理解，防止 AI 幻觉导致结果失真。</p>
+<h3 id="1-5-如何引入一个“雍正”？"><a href="#1-5-如何引入一个“雍正”？" class="headerlink" title="1.5 如何引入一个“雍正”？"></a>1.5 如何引入一个“雍正”？</h3><p>回顾前文对 <code>read_csv</code> 的不彻底挖掘，我们可以提炼出一套专治各种 bug 的实用思路。<strong>让每一步的职责清晰、结果可验证、先跑通再优化</strong>是这套思路的核心。</p>
+<ol>
+<li><p><strong>不必一步到位：</strong>  如果某些工作并不复杂、后续操作中也能轻易实现，例如 <code>read_csv</code> 中的抽取特定列、重命名、设置列类型等，而开发者对相关参数又不够熟悉，就不必强求调用更多参数、一行代码直接完成。先读入数据，再在后续对应步骤中逐项处理，往往能有效避免参数交互导致的隐蔽 bug，比“一步到位”更可控。</p>
+</li>
+<li><p><strong>对于必须用的复杂参数，要直接检查对应版本的官方文档和示例：</strong>  如果某个参数的功能是必须的，且仅凭已有知识较难实现，最好直接调用并认真阅读官方说明。至少要明确：取值范围、默认值、实际效果，以及<strong>还有哪些参数会影响它</strong>。很多 bug 不是单个参数写错，而是参数之间相互影响，前文 1.4 节就是典型：<code>usecols</code> 的列名抽取、列号抽取与 <code>names</code> 重命名两个参数的功能叠加后，引发了神奇而又复杂的情况，成功地让笔者本就不富裕的发量雪上加霜。</p>
+</li>
+<li><p><strong>控制变量法排查：</strong>  回顾本文，笔者在所有需要测试和排查的地方，都是只改变、优化一个变量，随后观察效果，逐步优化。这样才能知道到底是哪个改动会导致结果如何变化。唯一例外是：已经确认问题根因后，可以直接一步到位修复；但在定位阶段，不要同时改多个参数。排查时最好记录“什么版本、什么输入、什么参数、什么输出”，形成可复现的最小案例。</p>
+</li>
+<li><p><strong>记录</strong>：平时记录有代表性的 bug 或新学到的知识，可以收藏对应教程网址，也可以像写博客一样记录自己的理解与观点。久而久之，就会形成个性化的资料库，便于未来复用和参考。很多 bug 会在日后反复出现；记录时最好不仅收藏链接，也记下最小复现、根因和结论，这样下次遇到同类问题能快速搞定。</p>
+</li>
+<li><p><strong>尽可能显式调用，不依赖默认值:</strong>  显式指定 <code>header</code>、<code>names</code>、<code>usecols</code> 等关键参数，既可以避免 <code>header</code> 这类默认值本身变动引发的 bug，也能让开发者明确知道自己的变量情况。显式优于隐式，验证优于猜测。优先使用显式返回、显式参数和可观察结果。</p>
+</li>
+</ol>
+<hr>
+<h2 id="写在最后"><a href="#写在最后" class="headerlink" title="写在最后"></a>写在最后</h2><p>第一题看起来只是简单地调整几个参数，但它的解读空间其实很大，能够串联起软件从开发到应用的全过程。即使是笔者自己，整理完这篇博客之后再回头阅读，也常常会有新的理解。</p>
+<p>可能很多读者都是初学者，在读到 1.4 节、面对原始代码时会感到困惑。即使笔者已经尽量对关键代码逐句添加注释，大家仍然可能觉得陌生。这种疑惑完全正常：大家没有参与这段代码的开发，也没有看到完整的上下文，甚至不了解作者的命名方式。说实话，笔者阅读时也会有些懵。因此，也鼓励大家把这段代码复制下来，或者打开 Pandas 的原始代码仓库，借助 AI 逐句理解自己不熟悉的部分。经过两三轮阅读和追问，通常就能逐渐掌握代码的结构和关键参数。这不仅是在学习 Pandas，也是在锻炼代码阅读、接口分析和 Debug 能力，尤其是跨越多个函数理解接口与参数传递逻辑的能力。</p>
+<p>如果在逐句解读后仍然觉得 1.4 节比较陌生，也没有关系。先理解基本的 Debug 思路和第三方库使用方法，等积累两三年开发经验后再回头看，很多内容可能就会变得容易理解。希望大家最终都能逐渐具备模块开发、调用、理解源码、定位关键信息等开发能力。</p>
+<p>如果这篇博客中还有不够清晰全面的地方，或是读者朋友们想到了其他有意思的排查思路，又或者想分享自己的踩坑记录，欢迎发邮件至 <a href="mailto:&#97;&#x75;&#114;&#111;&#x72;&#97;&#104;&#105;&#107;&#x65;&#114;&#64;&#49;&#x36;&#51;&#46;&#x63;&#x6f;&#109;">aurorahiker@163.com</a> 与笔者交流。大家一起学习、共同进步。下篇见！</p>
+<hr>
+<h2 id="参考资料"><a href="#参考资料" class="headerlink" title="参考资料"></a>参考资料</h2><hr>
+<section class="footnotes">
+  <ol>
+    <li id="fn-readcsv-doc">
+      <p>
+        pandas.read_csv 官方文档：<a href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.read_csv.html" target="_blank" rel="noopener">https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.read_csv.html</a>
+      </p>
+      <a href="#ref-readcsv-doc" class="footnote-backref" aria-label="返回正文">↩</a>
+    </li>
+    <li id="fn-pandas-source">
+      <p>
+        笔者参考的原始代码链接为：<a href="https://github.com/pandas-dev/pandas/blob/5550fd982d5e4a8bf17eced76179513be8ed8170/pandas/io/parsers/python_parser.py" target="_blank" rel="noopener">5550fd9...python_parser.py</a><br>
+        笔者所使用的 pandas 包原始代码链接为：<a href="https://github.com/pandas-dev/pandas/blob/v2.3.0/pandas/io/parsers/python_parser.py" target="_blank" rel="noopener">v2.3.0...python_parser.py</a>。<br>
+        笔者所解读的代码在两个版本中总体逻辑一致，仅在报错和警告的位置上有所差异，因此笔者对二者进行了混用。各位读者请以自己所用版本对应的原始代码为准。
+      </p>
+      <a href="#ref-pandas-source" class="footnote-backref" aria-label="返回正文">↩</a>
+    </li>
+  </ol>
+</section>
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/Python-%E5%85%A5%E9%97%A8/" class="category-chain-item">Python 入门</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/Python-%E5%85%A5%E9%97%A8/" class="print-no-link">#Python 入门</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>Pandas 思考题参考答案与解析(1)</div>
+      <div>https://aurorahiker.github.io/2026/11/28/Pandas-思考题参考答案与解析(1)/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>AuroraHiker</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026-11-28</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/2026/09/23/%E8%9B%8B%E7%99%BD%E2%80%94%E5%B0%8F%E5%88%86%E5%AD%90%E5%AF%B9%E6%8E%A5%E5%85%A5%E9%97%A8%EF%BC%9A%E5%8E%9F%E7%90%86%E3%80%81%E7%AE%97%E6%B3%95%E4%B8%8E%E7%BB%93%E6%9E%9C%E5%88%A4%E6%96%AD/" title="蛋白—小分子对接入门：原理、算法与结果判断">
+                        <span class="hidden-mobile">蛋白—小分子对接入门：原理、算法与结果判断</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>
