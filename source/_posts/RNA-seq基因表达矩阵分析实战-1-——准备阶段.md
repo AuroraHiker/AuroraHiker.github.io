@@ -18,11 +18,24 @@ date: 2026-12-02 05:41:45
 
 ## 1. 数据介绍与获取
 
-<p>本系列教程使用的数据来自 2012 年发表于 <em>Genome Research</em> 的研究《The transcriptional landscape and mutational profile of lung adenocarcinoma》<sup id="fnref1"><a href="#fn1" class="footnote-ref">1</a></sup>。研究团队分析了肺腺癌的转录组特征和突变谱。本文使用的表达矩阵可从 GEO 数据库获取，编号为 GSE40419<sup id="fnref2"><a href="#fn2" class="footnote-ref">2</a></sup>。</p>
+本系列使用 Bioconductor 的 `fission` 数据集，研究对象是裂殖酵母（*Schizosaccharomyces pombe*）<sup id="fnref1"><a href="#fn1">1</a></sup><sup id="fnref2"><a href="#fn2">2</a></sup>。笔者选取了野生型菌株在 0、15、30、60、120 和 180 分钟的样本，每个时间点有 3 个重复。以 0 分钟为参照，用 DESeq2 分别计算后面 5 个时间点相对于起点的表达变化，并在模型中纳入重复编号。
 
-<p>为方便读者下载，本文提供以下数据文件（仅供科研和教学使用）。点击链接打开文件后，按 <kbd>Ctrl</kbd> + <kbd>S</kbd> 即可保存：<a href="/转录组数据分析/GSE40419_LC-87_RPKM_expression.txt">GSE40419_LC-87_RPKM_expression.txt</a></p>
+为了方便大家直接用 Python 练习，笔者已将这 5 组差异分析结果整理成一份 CSV 示例数据。请将文件保存到下文的 `data` 文件夹。[下载 fission_volcano.csv](/转录组数据分析/fission_volcano.csv)
 
-本系列旨在带领读者者根据研究目的，整理、优化公司返回的表达矩阵，因此示例采用标准化表达量 RPKM 矩阵，而非原始 counts 或 FASTQ 文件。该表达矩阵的列包括 `gene`、`accession`、`chrom`、`start`、`end` 和 `strand`，其余列则为不同样本的标准化表达量。其中 `LC_C1`、`LC_S6` 等列对应肿瘤样本；`LC_C1_nor`、`LC_S6_nor` 等列则是同一位患者配对的癌旁正常样本，`nor` 表示正常组织。GEO 中的样本注释较为全面，还提供了年龄、性别、吸烟状态和分期等临床特征。这些信息与本系列的教学目的关系不大，因此不再展开，感兴趣的读者可自行查阅。
+示例数据中，**每一行记录一个基因在一次比较中的结果**，每列的含义如下所示。同一个基因会出现 5 次，按 `comparison` 可取出同一比较组数据，每组数据能绘制一张火山图。
+
+| 列名 | 含义 |
+| --- | --- |
+| `gene_id` | 裂殖酵母基因 ID，可用于标注感兴趣的基因。 |
+| `comparison` | 比较名称。例如，`15min_vs_0min` 表示 15 分钟相对于 0 分钟。 |
+| `baseMean` | 该基因在参与建模的全部野生型样本中的平均标准化计数。 |
+| `log2FoldChange` | 表达倍数变化的 log₂ 值。正值表示该时间点表达高于 0 分钟，负值表示低于 0 分钟。 |
+| `lfcSE` | `log2FoldChange` 估计值的标准误。 |
+| `stat` | 差异检验的 Wald 统计量。 |
+| `pvalue` | 当前比较中该基因的原始 P 值。 |
+| `padj` | 在当前比较内，经 Benjamini–Hochberg 方法校正后的 P 值。 |
+
+以第一行的基因 `SPAC212.11` 为例，它在 `15min_vs_0min` 中的 `log2FoldChange` 约为 1.46，换算后，15 分钟时的表达量估计约为 0 分钟时的 2.75 倍。它的原始 P 值约为 0.019，校正后约为 0.058。如果采用 `padj < 0.05` 作为显著性标准，该基因在此次比较中没有达到阈值。下一篇画火山图时，我们会用横坐标展示变化方向和幅度，用纵坐标展示显著性。
 
 ## 2. 环境和工作区准备
 
@@ -61,7 +74,7 @@ from statsmodels.stats.multitest import multipletests
 
 ---
 
-至此，本系列教程的环境准备和示例数据介绍就完成了。数据是后续分析的起点，建议大家先明确每一列代表什么、样本如何分组、表达量属于哪种类型，再进入差异表达矩阵整理、可视化和富集分析，整个过程会更顺畅。请先下载示例数据并做初步了解，为后续学习做好准备。
+至此，本系列教程的环境准备和示例数据介绍就完成了。请先下载示例数据并做初步了解，为后续学习做好准备。
 
 如果各位读者朋友在复现数据或后续分析中遇到卡点，或有更好的整理思路想分享，亦或发现教程有待优化之处，都非常欢迎发邮件至 **aurorahiker@163.com** 与笔者交流。下一篇将正式进入火山图的绘制，敬请期待！
 
@@ -69,13 +82,8 @@ from statsmodels.stats.multitest import multipletests
 ## 参考与引用
 
 <section class="footnotes" role="doc-endnotes">
-  <hr>
   <ol>
-    <li id="fn1" role="doc-endnote">
-      <p>Seo JS, Ju YS, Lee WC, Shin JY, Lee JK, Bleazard T, Lee J, Jung YJ, Kim JO, Shin JY, Yu SB, Kim J, Lee ER, Kang CH, Park IK, Rhee H, Lee SH, Kim JI, Kang JH, Kim YT. The transcriptional landscape and mutational profile of lung adenocarcinoma. Genome Res. 2012 Nov;22(11):2109-19. doi: 10.1101/gr.145144.112. Epub 2012 Sep 13. PMID: 22975805; PMCID: PMC3483540. <a href="#fnref1" class="footnote-backref">↩</a></p>
-    </li>
-    <li id="fn2" role="doc-endnote">
-      <p><a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE40419">GSE40419</a> <a href="#fnref2" class="footnote-backref">↩</a></p>
-    </li>
+    <li id="fn1">Bioconductor. <a href="https://bioconductor.org/packages/fission/">fission 数据包与实验说明</a>。<a href="#fnref1">↩</a></li>
+    <li id="fn2">Love MI, Huber W, Anders S. Moderated estimation of fold change and dispersion for RNA-seq data with DESeq2. <em>Genome Biology</em>, 2014, 15:550. <a href="https://doi.org/10.1186/s13059-014-0550">论文全文</a>。<a href="#fnref2">↩</a></li>
   </ol>
 </section>
