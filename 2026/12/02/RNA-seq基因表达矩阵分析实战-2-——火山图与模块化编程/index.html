@@ -1,0 +1,1134 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/image/%E9%BB%91%E6%B4%9E.png">
+  <link rel="icon" href="/image/%E9%BB%91%E6%B4%9E.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="AuroraHiker">
+  <meta name="keywords" content="技术,博客,编程,生信">
+  
+    <meta name="description" content="本系列上期博客 RNA-seq基因表达矩阵分析实战(1)——准备阶段 完成了准备工作，介绍了数据详情和下载方式。这篇我们继续使用示例数据 fission_volcano.csv 整理和可视化差异表达结果。先来看一个具体问题：与 0 分钟相比，野生型裂殖酵母在 15 分钟时有哪些基因表达升高，又有哪些基因表达降低？ 火山图是展示组间差异的常用方法，可以同时呈现基因表达变化的方向、幅度和统计显著性，帮">
+<meta property="og:type" content="article">
+<meta property="og:title" content="RNA-seq基因表达矩阵分析实战(2)——火山图与模块化编程">
+<meta property="og:url" content="https://aurorahiker.github.io/2026/12/02/RNA-seq%E5%9F%BA%E5%9B%A0%E8%A1%A8%E8%BE%BE%E7%9F%A9%E9%98%B5%E5%88%86%E6%9E%90%E5%AE%9E%E6%88%98-2-%E2%80%94%E2%80%94%E7%81%AB%E5%B1%B1%E5%9B%BE%E4%B8%8E%E6%A8%A1%E5%9D%97%E5%8C%96%E7%BC%96%E7%A8%8B/index.html">
+<meta property="og:site_name" content="AuroraHiker’s Code Trail">
+<meta property="og:description" content="本系列上期博客 RNA-seq基因表达矩阵分析实战(1)——准备阶段 完成了准备工作，介绍了数据详情和下载方式。这篇我们继续使用示例数据 fission_volcano.csv 整理和可视化差异表达结果。先来看一个具体问题：与 0 分钟相比，野生型裂殖酵母在 15 分钟时有哪些基因表达升高，又有哪些基因表达降低？ 火山图是展示组间差异的常用方法，可以同时呈现基因表达变化的方向、幅度和统计显著性，帮">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://aurorahiker.github.io/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/%E7%AE%80%E5%8D%95%E7%81%AB%E5%B1%B1%E5%9B%BE.png">
+<meta property="og:image" content="https://aurorahiker.github.io/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/%E8%B0%83%E6%95%B4%E7%BB%98%E5%9B%BE%E9%A3%8E%E6%A0%BC%E5%90%8E%E7%9A%84%E5%9F%BA%E7%A1%80%E7%81%AB%E5%B1%B1%E5%9B%BE.png">
+<meta property="og:image" content="https://aurorahiker.github.io/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/%E5%9D%90%E6%A0%87%E8%BD%B4%E8%8C%83%E5%9B%B4%E5%9B%BA%E5%AE%9A%E7%9A%84%E7%81%AB%E5%B1%B1%E5%9B%BE.png">
+<meta property="og:image" content="https://aurorahiker.github.io/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/%E5%A2%9E%E5%8A%A0%E8%BE%85%E5%8A%A9%E7%BA%BF%E7%9A%84%E5%9F%BA%E7%A1%80%E7%81%AB%E5%B1%B1%E5%9B%BE.png">
+<meta property="og:image" content="https://aurorahiker.github.io/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/%E6%A0%87%E8%AF%86%E9%9D%B6%E5%9F%BA%E5%9B%A0%E7%9A%84%E7%81%AB%E5%B1%B1%E5%9B%BE.png">
+<meta property="og:image" content="https://aurorahiker.github.io/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/%E6%96%87%E5%AD%97%E9%81%BF%E8%AE%A9%E7%9A%84%E6%A0%87%E8%AF%86%E9%9D%B6%E5%9F%BA%E5%9B%A0%E7%81%AB%E5%B1%B1%E5%9B%BE.png">
+<meta property="og:image" content="https://aurorahiker.github.io/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/%E7%81%AB%E5%B1%B1%E5%9B%BE%E7%BB%98%E5%88%B6%E5%87%BD%E6%95%B0%E8%B0%83%E7%94%A8%E7%BB%93%E6%9E%9C.png">
+<meta property="article:published_time" content="2026-12-02T03:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-02T05:56:13.325Z">
+<meta property="article:author" content="AuroraHiker">
+<meta property="article:tag" content="Python 入门">
+<meta property="article:tag" content="转录组数据分析">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://aurorahiker.github.io/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/%E7%AE%80%E5%8D%95%E7%81%AB%E5%B1%B1%E5%9B%BE.png">
+  
+  
+  
+  <title>RNA-seq基因表达矩阵分析实战(2)——火山图与模块化编程 - AuroraHiker’s Code Trail</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"aurorahiker.github.io","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>AuroraHiker’s Code Trail</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>首页</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>归档</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>分类</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>标签</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>关于</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>搜索</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="开灯"
+               data-label-dark="关灯">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">关灯</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="RNA-seq基因表达矩阵分析实战(2)——火山图与模块化编程"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-author" aria-hidden="true"></i>
+        AuroraHiker
+      </span>
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-02 11:00" pubdate>
+          2026年12月2日 上午
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          18k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          153 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">RNA-seq基因表达矩阵分析实战(2)——火山图与模块化编程</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>本系列上期博客 <a href="/2026/12/02/RNA-seq%E5%9F%BA%E5%9B%A0%E8%A1%A8%E8%BE%BE%E7%9F%A9%E9%98%B5%E5%88%86%E6%9E%90%E5%AE%9E%E6%88%98-1-%E2%80%94%E2%80%94%E5%87%86%E5%A4%87%E9%98%B6%E6%AE%B5/" title="RNA-seq基因表达矩阵分析实战(1)——准备阶段">RNA-seq基因表达矩阵分析实战(1)——准备阶段</a> 完成了准备工作，介绍了数据详情和下载方式。这篇我们继续使用示例数据 <code>fission_volcano.csv</code> 整理和可视化差异表达结果。先来看一个具体问题：<strong>与 0 分钟相比，野生型裂殖酵母在 15 分钟时有哪些基因表达升高，又有哪些基因表达降低？</strong></p>
+<p>火山图是展示组间差异的常用方法，可以同时呈现基因表达变化的方向、幅度和统计显著性，帮助我们快速了解不同样本组之间的差异。接下来，将从数据整理开始，绘制单组，并逐步美化、补充图中信息。学完后，大家可以根据自己的分组和分析结果调整代码，制作适用于课题汇报或后续分析的图表。</p>
+<hr>
+<h2 id="1-数据准备与预处理"><a href="#1-数据准备与预处理" class="headerlink" title="1. 数据准备与预处理"></a>1. 数据准备与预处理</h2><h3 id="1-0-差异表达基因的评价指标"><a href="#1-0-差异表达基因的评价指标" class="headerlink" title="1.0 差异表达基因的评价指标"></a>1.0 差异表达基因的评价指标</h3><p>如果一个基因在 15 分钟时的表达量高于 0 分钟，能否直接将其标记为“上调基因”？要回答这个问题，需要明确两点：</p>
+<ol>
+<li><strong>效应量</strong>：表达变化幅度有多大；</li>
+<li><strong>显著性</strong>：该变化由随机因素或误差引起的概率有多大。</li>
+</ol>
+<p>假设两个基因的标准化表达量分别从 10 升至 20、从 1000 升至 1010。二者都增加了 10，但前者表达量翻倍，后者仅增加约 1%。由于不同基因的绝对表达水平可能相差很大，采用变化倍数（fold change，FC）作为效应量，更能反映一个基因相对于自身起始水平的变化幅度，通常以变化翻倍作为筛选指标，即 <code>|log2(FC)| &gt;= 1</code> 。</p>
+<p>以 <code>15min_vs_0min</code> 为例，FC 可理解为 15 分钟时表达水平与 0 分钟时表达水平之比：FC &#x3D; 2 表示表达量升至起始水平的两倍，FC &#x3D; 0.5 表示降至起始水平的一半。结果表中的 <code>log2FoldChange</code> 是 DESeq2 基于各重复样本并结合实验设计估计得到的对数倍数变化<a href="#fn1" id="fnref1" role="doc-noteref"><sup>1</sup></a>。以 log2(FC) 绘图，既能直观表现效应量，又能在一定程度上压缩坐标尺度，并可通过正负号指示变化方向。</p>
+<p>即使两个基因的表达量都升到了起点的两倍，支持这一变化的证据也可能不同。若一个基因在各重复样本中表达较稳定，而另一个基因在重复间波动很大，后者的效应量差异更可能由随机因素或误差引起。DESeq2 会将这种不确定性纳入统计检验。结果表中的原始 P 值（<code>pvalue</code>）回答的是：<strong>假设这个基因在两个时间点之间确实没有表达差异，按照所用模型，观察到当前或更极端检验统计量的概率有多大？</strong> P 值越小，说明随机误差导致该效应（或更极端效应）的概率越低，观察到的差异更可能反映真实的表达变化，因而具有生物学意义的可能性越大。这一统计检验被称为显著性检验，筛选阈值通常是： <code>pvalue &lt; 0.05</code>。</p>
+<p>然而，转录组分析通常一次检验成千上万个基因，偶然出现小 P 值的机会也随之增加。例如，假设 1,000 个基因均无真实差异，仅以原始 <code>pvalue &lt; 0.05</code> 筛选，平均仍可能选出约 50 个假阳性基因。</p>
+<p>因此，在<strong>每个比较组内</strong>，采用 Benjamini–Hochberg 方法对多个基因的 P 值进行校正，以控制假阳性，校正结果保存在 <code>padj</code> 列。以 <code>padj &lt; 0.05</code> 判定显著，目标是将<strong>错误发现率</strong>（FDR）控制在 5% 水平。这里的 5% 描述的是长期平均而言，显著结果中假阳性所占的比例。单个基因的 <code>padj</code> 也应结合整批检验解读<a href="#fn2" id="fnref2" role="doc-noteref"><sup>2</sup></a>。</p>
+<p>转录组分析中，一种常见的做法是同时要求 <strong><code>padj &lt; 0.05</code> 且 <code>|log₂FC| ≥ 1</code></strong>。这两个阈值各有用途。前者为多重检验选定了 5% 的 FDR 控制水平，后者要求估计的表达量至少升到参照组的两倍，或降到参照组的一半及以下。“两倍”便于解释和展示，具体研究仍可根据所关注的变化幅度调整。</p>
+<p>明确评价指标与筛选阈值后，接下来用 Python 把示例数据整理成可以直接绘图的数据。</p>
+<h3 id="1-1-数据概况"><a href="#1-1-数据概况" class="headerlink" title="1.1 数据概况"></a>1.1 数据概况</h3><p>首先导入本篇会用到的 Python 模块，工作区此前已部署好，<code>fission_volcano.csv</code> 放在 <code>RNA-seq/data/</code> 下，以 <code>RNA-seq</code> 为当前工作目录，依次运行下文代码导入数据并查看概况。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">from</span> pathlib <span class="hljs-keyword">import</span> Path<br><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np<br><span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd<br><br>df = pd.read_csv(Path(<span class="hljs-string">&quot;data&quot;</span>) / <span class="hljs-string">&quot;fission_volcano.csv&quot;</span>)<br>cols = [<span class="hljs-string">&quot;gene_id&quot;</span>, <span class="hljs-string">&quot;comparison&quot;</span>, <span class="hljs-string">&quot;log2FoldChange&quot;</span>, <span class="hljs-string">&quot;padj&quot;</span>]<br><span class="hljs-built_in">print</span>(df.groupby(<span class="hljs-string">&quot;comparison&quot;</span>, sort=<span class="hljs-literal">False</span>).size())<br><span class="hljs-built_in">print</span>(df.head())<br></code></pre></td></tr></table></figure>
+
+<p>输出结果如下：</p>
+<p>各比较组涉及到的基因数（行数）：</p>
+<table>
+<thead>
+<tr>
+<th>comparison</th>
+<th>value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>15min_vs_0min</td>
+<td>7039</td>
+</tr>
+<tr>
+<td>30min_vs_0min</td>
+<td>7039</td>
+</tr>
+<tr>
+<td>60min_vs_0min</td>
+<td>7039</td>
+</tr>
+<tr>
+<td>120min_vs_0min</td>
+<td>7039</td>
+</tr>
+<tr>
+<td>180min_vs_0min</td>
+<td>7039</td>
+</tr>
+</tbody></table>
+<p>数据框的前五行：</p>
+<table>
+<thead>
+<tr>
+<th>index</th>
+<th>gene_id</th>
+<th>comparison</th>
+<th>baseMean</th>
+<th>log2FoldChange</th>
+<th>lfcSE</th>
+<th>stat</th>
+<th>pvalue</th>
+<th>padj</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td>SPAC212.11</td>
+<td>15min_vs_0min</td>
+<td>10.570706</td>
+<td>1.461639</td>
+<td>0.625370</td>
+<td>2.337241</td>
+<td>0.019427</td>
+<td>0.058154</td>
+</tr>
+<tr>
+<td>1</td>
+<td>SPAC212.09c</td>
+<td>15min_vs_0min</td>
+<td>52.952174</td>
+<td>0.486514</td>
+<td>0.373493</td>
+<td>1.302605</td>
+<td>0.192710</td>
+<td>0.335226</td>
+</tr>
+<tr>
+<td>2</td>
+<td>SPNCRNA.70</td>
+<td>15min_vs_0min</td>
+<td>0.061180</td>
+<td>0.000000</td>
+<td>5.267649</td>
+<td>0.000000</td>
+<td>1.000000</td>
+<td>NaN</td>
+</tr>
+<tr>
+<td>3</td>
+<td>SPAC212.12</td>
+<td>15min_vs_0min</td>
+<td>0.582599</td>
+<td>1.323127</td>
+<td>3.617397</td>
+<td>0.365768</td>
+<td>0.714538</td>
+<td>NaN</td>
+</tr>
+<tr>
+<td>4</td>
+<td>SPAC212.04c</td>
+<td>15min_vs_0min</td>
+<td>21.006571</td>
+<td>-0.284344</td>
+<td>0.546289</td>
+<td>-0.520502</td>
+<td>0.602714</td>
+<td>0.733107</td>
+</tr>
+</tbody></table>
+<p>以第一行 <code>SPAC212.11</code> 为例，它的比较组名称是 <code>15min_vs_0min</code>，因此这一行记录的是该基因在 15 分钟相对于 0 分钟的结果。该基因也会出现在其余 4 组比较中，每组比较均有各自的差异倍数和校正 P 值；因此，5 组比较应各有 7,039 行。</p>
+<h3 id="1-2-绘图数据提取"><a href="#1-2-绘图数据提取" class="headerlink" title="1.2 绘图数据提取"></a>1.2 绘图数据提取</h3><p>火山图通常以实验组 vs 控制组的基因表达倍数 log2 值为横轴、显著性 −log10 值为纵轴，本质上是一张散点图。绘制散点图需要知道每个点的横、纵坐标；如果还要标注特定基因，则需保留基因 ID。示例数据 CSV 已包含 DESeq2 计算好的各比较组差异倍数与显著性。若要展示与 0 分钟相比，野生型裂殖酵母在 15 分钟时的基因表达差异，只需整理 <code>15min_vs_0min</code> 比较组的数据来绘制火山图。</p>
+<p>绘图的横坐标可以直接使用表中的 <code>log2FoldChange</code>。纵坐标由<code>padj</code>列取以 10 为底的负对数得到。绘图前先按比较组筛选，并只保留横、纵坐标均可计算的记录：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-comment"># 设置用于绘图的组</span><br>comparison = <span class="hljs-string">&quot;15min_vs_0min&quot;</span><br><br>plot_df = (<br>    df.loc[df[<span class="hljs-string">&quot;comparison&quot;</span>] == comparison, cols] <span class="hljs-comment"># 抽取指定比较组的行</span><br>      .dropna(subset=[<span class="hljs-string">&quot;log2FoldChange&quot;</span>, <span class="hljs-string">&quot;padj&quot;</span>]) <span class="hljs-comment"># 去掉筛选阈值是na的行</span><br>      .copy()<br>)<br><span class="hljs-comment"># 极少数 padj 可能因下溢为 0，−log10(0) = inf，绘图前需兜底</span><br><span class="hljs-comment"># np.finfo(float).tiny 是双精度浮点数能表示的最小正规格化数</span><br><span class="hljs-comment"># Series.clip(lower=x)：小于 lower 的值替换为 lower，大于等于 lower 的值原样保留</span><br>plot_df[<span class="hljs-string">&quot;neg_log10_padj&quot;</span>] = -np.log10(plot_df[<span class="hljs-string">&quot;padj&quot;</span>].clip(lower=np.finfo(<span class="hljs-built_in">float</span>).tiny)) <br><br><span class="hljs-comment"># 输出： 15min_vs_0min 可绘制基因数：6460 / 7039</span><br><span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">&#123;comparison&#125;</span> 可绘制基因数：<span class="hljs-subst">&#123;<span class="hljs-built_in">len</span>(plot_df)&#125;</span> / <span class="hljs-subst">&#123;df[<span class="hljs-string">&#x27;comparison&#x27;</span>].eq(comparison).<span class="hljs-built_in">sum</span>()&#125;</span>&quot;</span>)<br></code></pre></td></tr></table></figure>
+
+<p>数据预处理阶段通过以下步骤提取了用于绘图的数据框<code>plot_df</code>：</p>
+<ol>
+<li><p>先筛选比较组，避免把其他时间点的记录混入同一张火山图；</p>
+</li>
+<li><p>只保留 <code>log2FoldChange</code> 与 <code>padj</code> 都非空的记录。示例表中有些基因的 <code>padj</code> 为空，例如低表达基因可能在 DESeq2 的独立过滤中被排除；这些记录仍保留在原表 <code>df</code> 中，只是不进入绘图；</p>
+</li>
+<li><p>对 <code>padj</code> 做下限裁剪，防止极小 P 值下溢为 0 时 <code>−log10(0)</code> 变成无穷大，导致坐标轴 bug。</p>
+</li>
+</ol>
+<p>需要强调的是，这一步保留所有可绘制的点。这样图中仍能展示变化较小或统计证据较弱的基因。</p>
+<h3 id="1-3-标记筛选阈值"><a href="#1-3-标记筛选阈值" class="headerlink" title="1.3 标记筛选阈值"></a>1.3 标记筛选阈值</h3><p>基于 1.0 对筛选指标的介绍，本系列博客采取上下调基因的常用筛选阈值，如下所示：</p>
+<table>
+<thead>
+<tr>
+<th>图中标记</th>
+<th>校正 P 值</th>
+<th>表达变化</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>上调</td>
+<td><code>padj &lt; 0.05</code></td>
+<td><code>log2FoldChange ≥ 1</code></td>
+</tr>
+<tr>
+<td>下调</td>
+<td><code>padj &lt; 0.05</code></td>
+<td><code>log2FoldChange ≤ −1</code></td>
+</tr>
+<tr>
+<td>未观测到显著变化</td>
+<td>未同时满足上述显著性与幅度条件</td>
+<td>保留在图中作为参照</td>
+</tr>
+</tbody></table>
+<p>我们的需要在绘图数据框创建一个新列，用于储存分类标签：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><code class="hljs python">padj_cutoff = <span class="hljs-number">0.05</span><br>lfc_cutoff = <span class="hljs-number">1</span><br>significant = plot_df[<span class="hljs-string">&quot;padj&quot;</span>] &lt; padj_cutoff<br><br>plot_df[<span class="hljs-string">&quot;direction&quot;</span>] = <span class="hljs-string">&quot;unkown&quot;</span><br>plot_df.loc[significant &amp; (plot_df[<span class="hljs-string">&quot;log2FoldChange&quot;</span>] &gt;= lfc_cutoff), <span class="hljs-string">&quot;direction&quot;</span>] = <span class="hljs-string">&quot;up&quot;</span><br>plot_df.loc[significant &amp; (plot_df[<span class="hljs-string">&quot;log2FoldChange&quot;</span>] &lt;= -lfc_cutoff), <span class="hljs-string">&quot;direction&quot;</span>] = <span class="hljs-string">&quot;down&quot;</span><br><br>plot_df.to_csv(<br>    <span class="hljs-string">&quot;./result/&quot;</span> + <span class="hljs-string">f&quot;fission_volcano_<span class="hljs-subst">&#123;comparison&#125;</span>_classified.csv&quot;</span>,<br>    index=<span class="hljs-literal">False</span>,<br>)<br></code></pre></td></tr></table></figure>
+
+<p>最终的绘图数据框效果如下表所示:</p>
+<table>
+<thead>
+<tr>
+<th align="right">index</th>
+<th>gene_id</th>
+<th>comparison</th>
+<th align="right">log2FoldChange</th>
+<th align="right">padj</th>
+<th align="right">neg_log10_padj</th>
+<th>direction</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">0</td>
+<td>SPAC212.11</td>
+<td>15min_vs_0min</td>
+<td align="right">1.461639</td>
+<td align="right">0.058154</td>
+<td align="right">1.235421</td>
+<td>unknown</td>
+</tr>
+<tr>
+<td align="right">1</td>
+<td>SPAC212.09c</td>
+<td>15min_vs_0min</td>
+<td align="right">0.486514</td>
+<td align="right">0.335226</td>
+<td align="right">0.474662</td>
+<td>unknown</td>
+</tr>
+<tr>
+<td align="right">2</td>
+<td>SPAC212.04c</td>
+<td>15min_vs_0min</td>
+<td align="right">-0.284344</td>
+<td align="right">0.733107</td>
+<td align="right">0.134832</td>
+<td>unknown</td>
+</tr>
+<tr>
+<td align="right">3</td>
+<td>SPAC212.01c</td>
+<td>15min_vs_0min</td>
+<td align="right">-1.889785</td>
+<td align="right">0.567128</td>
+<td align="right">0.246319</td>
+<td>unknown</td>
+</tr>
+<tr>
+<td align="right">4</td>
+<td>SPNCRNA.601</td>
+<td>15min_vs_0min</td>
+<td align="right">-0.006020</td>
+<td align="right">0.997074</td>
+<td align="right">0.001273</td>
+<td>unknown</td>
+</tr>
+</tbody></table>
+<p>至此就完成了第一组绘图数据，我们可以把上述步骤做成一个循环，分别制作 5 组绘图数据并保存：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">from</span> pathlib <span class="hljs-keyword">import</span> Path<br><br><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np<br><span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd<br><br>df = pd.read_csv(Path(<span class="hljs-string">&quot;data&quot;</span>) / <span class="hljs-string">&quot;fission_volcano.csv&quot;</span>)<br>cols = [<span class="hljs-string">&quot;gene_id&quot;</span>, <span class="hljs-string">&quot;comparison&quot;</span>, <span class="hljs-string">&quot;log2FoldChange&quot;</span>, <span class="hljs-string">&quot;padj&quot;</span>]<br><br>padj_cutoff = <span class="hljs-number">0.05</span><br>lfc_cutoff = <span class="hljs-number">1</span><br><br>out_dir = Path(<span class="hljs-string">&quot;result&quot;</span>)<br>out_dir.mkdir(parents=<span class="hljs-literal">True</span>, exist_ok=<span class="hljs-literal">True</span>)<br><br><span class="hljs-keyword">for</span> comparison <span class="hljs-keyword">in</span> df[<span class="hljs-string">&quot;comparison&quot;</span>].drop_duplicates():<br>    plot_df = (<br>        df.loc[df[<span class="hljs-string">&quot;comparison&quot;</span>] == comparison, cols]<br>          .dropna(subset=[<span class="hljs-string">&quot;log2FoldChange&quot;</span>, <span class="hljs-string">&quot;padj&quot;</span>])<br>          .copy()<br>    )<br><br>    <span class="hljs-comment"># padj 下溢为 0 时 −log10(0)=inf，裁剪到浮点最小正数兜底</span><br>    plot_df[<span class="hljs-string">&quot;neg_log10_padj&quot;</span>] = -np.log10(<br>        plot_df[<span class="hljs-string">&quot;padj&quot;</span>].clip(lower=np.finfo(<span class="hljs-built_in">float</span>).tiny)<br>    )<br><br>    significant = plot_df[<span class="hljs-string">&quot;padj&quot;</span>] &lt; padj_cutoff<br>    plot_df[<span class="hljs-string">&quot;direction&quot;</span>] = <span class="hljs-string">&quot;unknown&quot;</span><br>    plot_df.loc[significant &amp; (plot_df[<span class="hljs-string">&quot;log2FoldChange&quot;</span>] &gt;= lfc_cutoff), <span class="hljs-string">&quot;direction&quot;</span>] = <span class="hljs-string">&quot;up&quot;</span><br>    plot_df.loc[significant &amp; (plot_df[<span class="hljs-string">&quot;log2FoldChange&quot;</span>] &lt;= -lfc_cutoff), <span class="hljs-string">&quot;direction&quot;</span>] = <span class="hljs-string">&quot;down&quot;</span><br><br>    out_path = out_dir / <span class="hljs-string">f&quot;fission_volcano_<span class="hljs-subst">&#123;comparison&#125;</span>_classified.csv&quot;</span><br>    plot_df.to_csv(out_path, index=<span class="hljs-literal">False</span>)<br><br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">&#123;comparison&#125;</span>: <span class="hljs-subst">&#123;<span class="hljs-built_in">len</span>(plot_df)&#125;</span> 个可绘制基因 -&gt; <span class="hljs-subst">&#123;out_path&#125;</span>&quot;</span>)<br><br><span class="hljs-comment"># 输出</span><br><span class="hljs-comment"># 15min_vs_0min: 6460 个可绘制基因 -&gt; result\fission_volcano_15min_vs_0min_classified.csv</span><br><span class="hljs-comment"># 30min_vs_0min: 6460 个可绘制基因 -&gt; result\fission_volcano_30min_vs_0min_classified.csv</span><br><span class="hljs-comment"># 60min_vs_0min: 6200 个可绘制基因 -&gt; result\fission_volcano_60min_vs_0min_classified.csv</span><br><span class="hljs-comment"># 120min_vs_0min: 6070 个可绘制基因 -&gt; result\fission_volcano_120min_vs_0min_classified.csv</span><br><span class="hljs-comment"># 180min_vs_0min: 5940 个可绘制基因 -&gt; result\fission_volcano_180min_vs_0min_classified.csv</span><br></code></pre></td></tr></table></figure>
+
+<h2 id="2-火山图绘制"><a href="#2-火山图绘制" class="headerlink" title="2. 火山图绘制"></a>2. 火山图绘制</h2><p>前面已经把 <code>15min_vs_0min</code> 比较组整理成 <code>result/fission_volcano_15min_vs_0min_classified.csv</code>。本节基于这张表，用 <code>matplotlib</code> 模块绘制火山图，并以此为例简要介绍散点图的常见美化方式；更系统的绘图教程见 <a href="/2026/08/07/%E4%BB%8E%E9%9B%B6%E5%BC%80%E5%A7%8B%E5%AD%A6Python%E7%BB%98%E5%9B%BE%EF%BC%9A%E7%94%A8%E9%B8%A2%E5%B0%BE%E8%8A%B1%E6%95%B0%E6%8D%AE%E9%9B%86%E6%8E%8C%E6%8F%A1%E6%9F%B1%E7%8A%B6%E5%9B%BE%E7%BE%8E%E5%8C%96%E5%85%A8%E6%B5%81%E7%A8%8B/" title="从零开始学 Python 绘图：用鸢尾花数据集掌握柱状图美化全流程">从零开始学 Python 绘图：用鸢尾花数据集掌握柱状图美化全流程</a>。</p>
+<h3 id="2-1-基础火山图绘制"><a href="#2-1-基础火山图绘制" class="headerlink" title="2.1 基础火山图绘制"></a>2.1 基础火山图绘制</h3><p>先读入分类表，并用字典为三个标签指定固定颜色。代码绘图中通常用十六进制颜色编号指定具体颜色，这样比写颜色名称更精确，也便于统一配色。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-comment"># 调用绘图相关的包</span><br><span class="hljs-keyword">from</span> pathlib <span class="hljs-keyword">import</span> Path<br><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np<br><span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd<br><span class="hljs-keyword">import</span> matplotlib.pyplot <span class="hljs-keyword">as</span> plt<br><br>comparison = <span class="hljs-string">&quot;15min_vs_0min&quot;</span><br><br>plot_df = pd.read_csv(<br>    Path(<span class="hljs-string">&quot;result&quot;</span>) / <span class="hljs-string">f&quot;fission_volcano_<span class="hljs-subst">&#123;comparison&#125;</span>_classified.csv&quot;</span><br>)<br><span class="hljs-comment"># 用十六进制色值固定三类点的颜色</span><br>colors = &#123;<span class="hljs-string">&quot;up&quot;</span>: <span class="hljs-string">&quot;#d62728&quot;</span>, <span class="hljs-string">&quot;down&quot;</span>: <span class="hljs-string">&quot;#1f77b4&quot;</span>, <span class="hljs-string">&quot;unknown&quot;</span>: <span class="hljs-string">&quot;#c7c7c7&quot;</span>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>按 <code>direction</code> 分组,逐层绘制绘制火山图：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-comment"># 创建图片并设置大小(长,宽)</span><br>fig, ax = plt.subplots(figsize=(<span class="hljs-number">7</span>, <span class="hljs-number">6</span>))<br><br><span class="hljs-keyword">for</span> direction, sub <span class="hljs-keyword">in</span> plot_df.groupby(<span class="hljs-string">&quot;direction&quot;</span>):<br>    ax.scatter(<br>        sub[<span class="hljs-string">&quot;log2FoldChange&quot;</span>],<br>        sub[<span class="hljs-string">&quot;neg_log10_padj&quot;</span>],<br>        s=<span class="hljs-number">12</span>,                    <span class="hljs-comment"># 点大小</span><br>        c=colors[direction],     <span class="hljs-comment"># 按direction列（标签）分组取色</span><br>        alpha=<span class="hljs-number">0.7</span>,               <span class="hljs-comment"># 半透明，缓解重叠</span><br>        linewidths=<span class="hljs-number">0</span>,            <span class="hljs-comment"># 去掉点边框</span><br>        label=direction          <span class="hljs-comment"># 按direction列显示图例</span><br>    )<br></code></pre></td></tr></table></figure>
+
+<p><img src="/./%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/%E7%AE%80%E5%8D%95%E7%81%AB%E5%B1%B1%E5%9B%BE.png" srcset="/img/loading.gif" lazyload alt="基础火山图效果展示"></p>
+<h3 id="2-2-绘图风格美化"><a href="#2-2-绘图风格美化" class="headerlink" title="2.2 绘图风格美化"></a>2.2 绘图风格美化</h3><p>常用绘图风格参数及功能如下。可按需调整，也可以多试几组参数对比效果：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-comment"># 设置绘图风格</span><br>plt.rcParams.update(&#123;<br>    <span class="hljs-string">&#x27;font.family&#x27;</span>: <span class="hljs-string">&#x27;Times New Roman&#x27;</span>,   <span class="hljs-comment"># 字体设置</span><br>    <span class="hljs-string">&#x27;font.weight&#x27;</span>: <span class="hljs-string">&#x27;bold&#x27;</span>,<br>    <span class="hljs-string">&#x27;axes.labelweight&#x27;</span>: <span class="hljs-string">&#x27;bold&#x27;</span>,<br>    <span class="hljs-string">&#x27;axes.titleweight&#x27;</span>: <span class="hljs-string">&#x27;bold&#x27;</span>,<br>    <span class="hljs-string">&quot;font.size&quot;</span>: <span class="hljs-number">16</span>,                 <span class="hljs-comment"># 基础字号</span><br>    <span class="hljs-string">&quot;axes.labelsize&quot;</span>: <span class="hljs-number">16</span>,            <span class="hljs-comment"># 轴标签字号</span><br>    <span class="hljs-string">&quot;xtick.labelsize&quot;</span>: <span class="hljs-number">14</span>,           <span class="hljs-comment"># X轴刻度字号</span><br>    <span class="hljs-string">&quot;ytick.labelsize&quot;</span>: <span class="hljs-number">14</span>,           <span class="hljs-comment"># Y轴刻度字号</span><br>    <span class="hljs-string">&quot;legend.fontsize&quot;</span>: <span class="hljs-number">14</span>,           <span class="hljs-comment"># 图例字号</span><br>    <span class="hljs-comment"># 刻度线设置</span><br>    <span class="hljs-string">&#x27;xtick.minor.size&#x27;</span>: <span class="hljs-number">3</span>,              <span class="hljs-comment"># 关闭次要刻度</span><br>    <span class="hljs-string">&#x27;ytick.minor.size&#x27;</span>: <span class="hljs-number">3</span>,<br>    <span class="hljs-string">&#x27;xtick.major.size&#x27;</span>: <span class="hljs-number">6</span>,              <span class="hljs-comment"># 主刻度长度</span><br>    <span class="hljs-string">&#x27;ytick.major.size&#x27;</span>: <span class="hljs-number">6</span>,<br>    <span class="hljs-string">&#x27;xtick.major.width&#x27;</span>: <span class="hljs-number">1</span>,           <span class="hljs-comment"># 主刻度粗细</span><br>    <span class="hljs-string">&#x27;ytick.major.width&#x27;</span>: <span class="hljs-number">1</span>,<br>    <span class="hljs-string">&#x27;xtick.minor.width&#x27;</span>: <span class="hljs-number">1</span>,           <span class="hljs-comment"># 次刻度粗细</span><br>    <span class="hljs-string">&#x27;ytick.minor.width&#x27;</span>: <span class="hljs-number">1</span>,<br>    <span class="hljs-comment"># 坐标轴与边框设置</span><br>    <span class="hljs-string">&#x27;axes.grid&#x27;</span>: <span class="hljs-literal">False</span>,                 <span class="hljs-comment"># 关闭网格线</span><br>    <span class="hljs-string">&#x27;axes.edgecolor&#x27;</span>: <span class="hljs-string">&#x27;gray&#x27;</span>,          <span class="hljs-comment"># 轴线颜色</span><br>    <span class="hljs-string">&#x27;axes.linewidth&#x27;</span>: <span class="hljs-number">1</span>,              <span class="hljs-comment"># 轴线粗细</span><br>    <span class="hljs-string">&#x27;axes.spines.left&#x27;</span>: <span class="hljs-literal">True</span>,           <span class="hljs-comment"># 显示所有边框</span><br>    <span class="hljs-string">&#x27;axes.spines.right&#x27;</span>: <span class="hljs-literal">True</span>,<br>    <span class="hljs-string">&#x27;axes.spines.top&#x27;</span>: <span class="hljs-literal">True</span>,<br>    <span class="hljs-string">&#x27;axes.spines.bottom&#x27;</span>: <span class="hljs-literal">True</span>,<br>    <span class="hljs-string">&#x27;mathtext.default&#x27;</span> : <span class="hljs-string">&#x27;it&#x27;</span>,          <span class="hljs-comment"># 允许使用数学表达式</span><br>    <span class="hljs-string">&#x27;mathtext.fontset&#x27;</span>: <span class="hljs-string">&#x27;stix&#x27;</span>,      <span class="hljs-comment"># 设置数学公式字体为stix，类似于 Times New Roman</span><br>    <span class="hljs-comment"># 其他设置</span><br>    <span class="hljs-string">&#x27;axes.unicode_minus&#x27;</span>: <span class="hljs-literal">False</span>         <span class="hljs-comment"># 解决负号显示问题</span><br>&#125;)<br></code></pre></td></tr></table></figure>
+<blockquote>
+<p>需要说明的是，rcParams 是全局设置，一旦运行，后续所有图都会沿用这套风格。如果只想对当前图生效，可在绘图结束后用 plt.rcdefaults() 恢复默认值，或在脚本开头先备份 plt.rcParams 再按需还原。</p>
+</blockquote>
+<p><img src="/./%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/%E8%B0%83%E6%95%B4%E7%BB%98%E5%9B%BE%E9%A3%8E%E6%A0%BC%E5%90%8E%E7%9A%84%E5%9F%BA%E7%A1%80%E7%81%AB%E5%B1%B1%E5%9B%BE.png" srcset="/img/loading.gif" lazyload alt="调整绘图风格后的基础火山图"></p>
+<h3 id="2-3-火山图美化"><a href="#2-3-火山图美化" class="headerlink" title="2.3 火山图美化"></a>2.3 火山图美化</h3><h4 id="2-3-1-调整坐标轴范围"><a href="#2-3-1-调整坐标轴范围" class="headerlink" title="2.3.1 调整坐标轴范围"></a>2.3.1 调整坐标轴范围</h4><p>基础火山图有一个容易被忽略的问题：<code>matplotlib</code> 默认按数据的最小值到最大值自动缩放坐标轴，于是 x 轴并不以 0 为中心。如果上调基因的最大 <code>log2FC</code> 是 8、下调基因最小只有 −3，横轴就会偏向正方向，左右两侧的阈值线看起来一长一短，读者容易误判变化的对称性。</p>
+<p>火山图横轴表达的是”上调 &#x2F; 下调”的方向性，天然应以 0 为对称中心。做法是先取正负两侧绝对值的最大值，再让左右范围对称：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs python">xmax = <span class="hljs-built_in">max</span>(<br>    <span class="hljs-built_in">abs</span>(plot_df[<span class="hljs-string">&quot;log2FoldChange&quot;</span>].<span class="hljs-built_in">min</span>()),<br>    <span class="hljs-built_in">abs</span>(plot_df[<span class="hljs-string">&quot;log2FoldChange&quot;</span>].<span class="hljs-built_in">max</span>()),<br>)<br>ax.set_xlim(-xmax * <span class="hljs-number">1.1</span>, xmax * <span class="hljs-number">1.1</span>)<br></code></pre></td></tr></table></figure>
+
+<blockquote>
+<p><code>1.1</code> 是留白系数，避免最边缘的点紧贴边框。这样 0 一定落在横轴正中，log2FC &#x3D; ±1 两条阈值线到中线的距离也相等。</p>
+</blockquote>
+<p>纵轴则通常从 0 开始，因为 <code>−log10(padj)</code> 恒为非负，从 0 起画才能正确表达”显著性从无到有”的量级：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs python">ax.set_ylim(<span class="hljs-number">0</span>, plot_df[<span class="hljs-string">&quot;neg_log10_padj&quot;</span>].<span class="hljs-built_in">max</span>() * <span class="hljs-number">1.1</span>)<br></code></pre></td></tr></table></figure>
+
+<p><img src="/./%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/%E5%9D%90%E6%A0%87%E8%BD%B4%E8%8C%83%E5%9B%B4%E5%9B%BA%E5%AE%9A%E7%9A%84%E7%81%AB%E5%B1%B1%E5%9B%BE.png" srcset="/img/loading.gif" lazyload alt="坐标轴范围调整的火山图"></p>
+<p>坐标轴范围通常是最先需要确定的优化项：后续的阈值线、文字标注、目标基因定位都需要读取 ax.get_xlim()&#x2F;ax.get_ylim() 来定位。只有先把范围固定下来，其他元素的位置才能保持稳定。</p>
+<h4 id="2-3-2-画阈值线"><a href="#2-3-2-画阈值线" class="headerlink" title="2.3.2 画阈值线"></a>2.3.2 画阈值线</h4><p>用虚线标注上调&#x2F;下调基因的筛选阈值，可以让图面更直观地传达分组依据：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs python">padj_cutoff = <span class="hljs-number">0.05</span><br>lfc_cutoff = <span class="hljs-number">1</span><br><br><span class="hljs-comment"># 竖线</span><br>ax.axvline(lfc_cutoff, color=<span class="hljs-string">&quot;black&quot;</span>, ls=<span class="hljs-string">&quot;--&quot;</span>, alpha=<span class="hljs-number">0.5</span>, lw=<span class="hljs-number">1</span>)<br>ax.axvline(-lfc_cutoff, color=<span class="hljs-string">&quot;black&quot;</span>, ls=<span class="hljs-string">&quot;--&quot;</span>, alpha=<span class="hljs-number">0.5</span>, lw=<span class="hljs-number">1</span>) <br><span class="hljs-comment"># 横线</span><br>ax.axhline(-np.log10(padj_cutoff), color=<span class="hljs-string">&quot;black&quot;</span>, ls=<span class="hljs-string">&quot;--&quot;</span>, alpha=<span class="hljs-number">0.5</span>, lw=<span class="hljs-number">1</span>)<br></code></pre></td></tr></table></figure>
+
+<p>为了让读者明确辅助线的含义，可以添加标识文字。文字要紧贴线条放置，并且务必先确定坐标范围、再放文字，否则文字可能落到最终图面之外：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-comment"># 确定坐标轴范围</span><br>x_min, x_max = ax.get_xlim()<br>y_min, y_max = ax.get_ylim()<br><br><span class="hljs-comment"># 根据坐标轴范围和辅助线位置,添加标识文字</span><br>ax.text(lfc_cutoff + <span class="hljs-number">0.05</span>, y_max * <span class="hljs-number">0.9</span>, <span class="hljs-string">f&quot;log2FC = <span class="hljs-subst">&#123;lfc_cutoff&#125;</span>&quot;</span>,<br>        fontsize=<span class="hljs-number">10</span>, ha=<span class="hljs-string">&quot;left&quot;</span>, va=<span class="hljs-string">&quot;top&quot;</span>)<br>ax.text(-lfc_cutoff - <span class="hljs-number">0.05</span>, y_max * <span class="hljs-number">0.9</span>, <span class="hljs-string">f&quot;log2FC = -<span class="hljs-subst">&#123;lfc_cutoff&#125;</span>&quot;</span>,<br>        fontsize=<span class="hljs-number">10</span>, ha=<span class="hljs-string">&quot;right&quot;</span>, va=<span class="hljs-string">&quot;top&quot;</span>)<br>ax.text(x_max * <span class="hljs-number">0.9</span>, -np.log10(padj_cutoff) + <span class="hljs-number">0.05</span>, <span class="hljs-string">f&quot;padj = <span class="hljs-subst">&#123;padj_cutoff&#125;</span>&quot;</span>,<br>        fontsize=<span class="hljs-number">10</span>, ha=<span class="hljs-string">&quot;right&quot;</span>, va=<span class="hljs-string">&quot;bottom&quot;</span>)<br></code></pre></td></tr></table></figure>
+
+<p><img src="/./%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/%E5%A2%9E%E5%8A%A0%E8%BE%85%E5%8A%A9%E7%BA%BF%E7%9A%84%E5%9F%BA%E7%A1%80%E7%81%AB%E5%B1%B1%E5%9B%BE.png" srcset="/img/loading.gif" lazyload alt="增加辅助线的基础火山图"></p>
+<h4 id="2-3-3-标识目标基因"><a href="#2-3-3-标识目标基因" class="headerlink" title="2.3.3 标识目标基因"></a>2.3.3 标识目标基因</h4><p>在火山图中高亮靶基因，能让读者更直观地了解这些基因的表达变化：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-comment"># 以这些基因为例</span><br>targetname = [<span class="hljs-string">&quot;SPAC212.11&quot;</span>, <span class="hljs-string">&quot;SPAC212.01c&quot;</span>]<br><br>targets = plot_df[plot_df[<span class="hljs-string">&quot;gene_id&quot;</span>].isin(targetname)]<br><br>texts = []<br><span class="hljs-keyword">for</span> _, row <span class="hljs-keyword">in</span> targets.iterrows():<br>    ax.scatter(<br>        row[<span class="hljs-string">&quot;log2FoldChange&quot;</span>], row[<span class="hljs-string">&quot;neg_log10_padj&quot;</span>],<br>        c=<span class="hljs-string">&quot;#9467bd&quot;</span>, s=<span class="hljs-number">30</span>, edgecolors=<span class="hljs-string">&quot;black&quot;</span>, linewidth=<span class="hljs-number">1.5</span>, zorder=<span class="hljs-number">5</span>,<br>    )<br>    texts.append(ax.text(<br>        row[<span class="hljs-string">&quot;log2FoldChange&quot;</span>]+<span class="hljs-number">0.5</span>, row[<span class="hljs-string">&quot;neg_log10_padj&quot;</span>],<br>        row[<span class="hljs-string">&quot;gene_id&quot;</span>], fontsize=<span class="hljs-number">10</span>, alpha=<span class="hljs-number">0.8</span><br>    ))<br></code></pre></td></tr></table></figure>
+<p><img src="/./%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/%E6%A0%87%E8%AF%86%E9%9D%B6%E5%9F%BA%E5%9B%A0%E7%9A%84%E7%81%AB%E5%B1%B1%E5%9B%BE.png" srcset="/img/loading.gif" lazyload alt="标识靶基因的火山图"></p>
+<p>当两个目的基因的散点过于接近时，文字标识会相互遮挡，此时可以在代码末尾加入自动避让：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">from</span> adjustText <span class="hljs-keyword">import</span> adjust_text<br><br><span class="hljs-keyword">if</span> texts:<br>    adjust_text(texts, arrowprops=<span class="hljs-built_in">dict</span>(arrowstyle=<span class="hljs-string">&quot;-&quot;</span>, color=<span class="hljs-string">&quot;gray&quot;</span>, alpha=<span class="hljs-number">0.5</span>))<br></code></pre></td></tr></table></figure>
+
+<p><img src="/./%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/%E6%96%87%E5%AD%97%E9%81%BF%E8%AE%A9%E7%9A%84%E6%A0%87%E8%AF%86%E9%9D%B6%E5%9F%BA%E5%9B%A0%E7%81%AB%E5%B1%B1%E5%9B%BE.png" srcset="/img/loading.gif" lazyload alt="文字避让的标识靶基因火山图"></p>
+<h2 id="3-封装火山图绘制函数"><a href="#3-封装火山图绘制函数" class="headerlink" title="3. 封装火山图绘制函数"></a>3. 封装火山图绘制函数</h2><p>基于前两节的内容,可以做出一份通用的火山图模板,将这份模板封装为函数,可以增加复用效率:</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br><span class="line">107</span><br><span class="line">108</span><br><span class="line">109</span><br><span class="line">110</span><br><span class="line">111</span><br><span class="line">112</span><br><span class="line">113</span><br><span class="line">114</span><br><span class="line">115</span><br><span class="line">116</span><br><span class="line">117</span><br><span class="line">118</span><br><span class="line">119</span><br><span class="line">120</span><br><span class="line">121</span><br><span class="line">122</span><br><span class="line">123</span><br><span class="line">124</span><br><span class="line">125</span><br><span class="line">126</span><br><span class="line">127</span><br><span class="line">128</span><br><span class="line">129</span><br><span class="line">130</span><br><span class="line">131</span><br><span class="line">132</span><br><span class="line">133</span><br><span class="line">134</span><br><span class="line">135</span><br><span class="line">136</span><br><span class="line">137</span><br><span class="line">138</span><br><span class="line">139</span><br><span class="line">140</span><br><span class="line">141</span><br><span class="line">142</span><br><span class="line">143</span><br><span class="line">144</span><br><span class="line">145</span><br><span class="line">146</span><br><span class="line">147</span><br><span class="line">148</span><br><span class="line">149</span><br><span class="line">150</span><br><span class="line">151</span><br><span class="line">152</span><br><span class="line">153</span><br><span class="line">154</span><br><span class="line">155</span><br><span class="line">156</span><br><span class="line">157</span><br><span class="line">158</span><br><span class="line">159</span><br><span class="line">160</span><br><span class="line">161</span><br><span class="line">162</span><br><span class="line">163</span><br><span class="line">164</span><br><span class="line">165</span><br><span class="line">166</span><br><span class="line">167</span><br><span class="line">168</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">from</span> typing <span class="hljs-keyword">import</span> <span class="hljs-type">List</span>, <span class="hljs-type">Optional</span>, <span class="hljs-type">Tuple</span><br><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np<br><span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd<br><span class="hljs-keyword">import</span> matplotlib.pyplot <span class="hljs-keyword">as</span> plt<br><span class="hljs-keyword">from</span> adjustText <span class="hljs-keyword">import</span> adjust_text<br><br><br><span class="hljs-keyword">def</span> <span class="hljs-title function_">plot_volcano</span>(<span class="hljs-params"></span><br><span class="hljs-params">    file: <span class="hljs-built_in">str</span>,</span><br><span class="hljs-params">    outputname: <span class="hljs-built_in">str</span>,</span><br><span class="hljs-params">    title: <span class="hljs-built_in">str</span>,</span><br><span class="hljs-params">    fdr_lim: <span class="hljs-built_in">float</span> = <span class="hljs-number">0.05</span>,</span><br><span class="hljs-params">    log2FoldChange_lim: <span class="hljs-built_in">float</span> = <span class="hljs-number">1.0</span>,</span><br><span class="hljs-params">    colors: <span class="hljs-type">Optional</span>[<span class="hljs-built_in">dict</span>] = <span class="hljs-literal">None</span>,</span><br><span class="hljs-params">    targetname: <span class="hljs-type">Optional</span>[<span class="hljs-type">List</span>[<span class="hljs-built_in">str</span>]] = <span class="hljs-literal">None</span>,</span><br><span class="hljs-params">    label_targets: <span class="hljs-built_in">bool</span> = <span class="hljs-literal">True</span>,</span><br><span class="hljs-params">    id_col: <span class="hljs-built_in">str</span> = <span class="hljs-string">&quot;id&quot;</span>,</span><br><span class="hljs-params">    padj_floor: <span class="hljs-built_in">float</span> = <span class="hljs-number">1e-49</span>,</span><br><span class="hljs-params">    figsize: <span class="hljs-type">Tuple</span>[<span class="hljs-built_in">float</span>, <span class="hljs-built_in">float</span>] = (<span class="hljs-params"><span class="hljs-number">12</span>, <span class="hljs-number">10</span></span>),</span><br><span class="hljs-params">    dpi: <span class="hljs-built_in">int</span> = <span class="hljs-number">300</span>,</span><br><span class="hljs-params">    save: <span class="hljs-built_in">bool</span> = <span class="hljs-literal">True</span>,</span><br><span class="hljs-params"></span>):<br>    <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">    绘制差异表达火山图。</span><br><span class="hljs-string"></span><br><span class="hljs-string">    分类有三档：Up-regulated / Down-regulated / Not significant，</span><br><span class="hljs-string">    默认分别对应的红、蓝、灰三色。</span><br><span class="hljs-string"></span><br><span class="hljs-string">    参数表</span><br><span class="hljs-string">    ----</span><br><span class="hljs-string">    file : str</span><br><span class="hljs-string">        绘图数据的 csv 路径，需包含 id_col、&#x27;log2FoldChange&#x27;、&#x27;padj&#x27; 三列。</span><br><span class="hljs-string">    outputname : str</span><br><span class="hljs-string">        输出文件名（省略后缀），输出目录需已存在。</span><br><span class="hljs-string">    title : str</span><br><span class="hljs-string">        图形标题。</span><br><span class="hljs-string">    fdr_lim : float, default 0.05</span><br><span class="hljs-string">        padj 显著性阈值。</span><br><span class="hljs-string">    log2FoldChange_lim : float, default 1.0</span><br><span class="hljs-string">        log2FoldChange 筛选阈值的绝对值。</span><br><span class="hljs-string">    colors : dict, optional</span><br><span class="hljs-string">        可用键：&#x27;up&#x27;、&#x27;down&#x27;、&#x27;ns&#x27;、&#x27;target&#x27;。未提供的键使用默认配色。</span><br><span class="hljs-string">    targetname : list of str, optional</span><br><span class="hljs-string">        需要高亮并标注的基因 id 列表。</span><br><span class="hljs-string">    label_targets : bool, default True</span><br><span class="hljs-string">        是否为目标基因加文字标签（自动调用 adjustText 避让）。</span><br><span class="hljs-string">    id_col : str, default &#x27;id&#x27;</span><br><span class="hljs-string">        基因 id 所在列名。</span><br><span class="hljs-string">    padj_floor : float, default 1e-49</span><br><span class="hljs-string">        padj 下限，防止 -log10 溢出。</span><br><span class="hljs-string">    figsize / dpi / save :</span><br><span class="hljs-string">        图形尺寸、导出分辨率、是否保存。如果不保存，outputname 填空字符串</span><br><span class="hljs-string"></span><br><span class="hljs-string">    返回</span><br><span class="hljs-string">    ----</span><br><span class="hljs-string">    fig, ax</span><br><span class="hljs-string">    &quot;&quot;&quot;</span><br>    <span class="hljs-comment"># ---------- 1. 配色 ----------</span><br>    default_colors = &#123;<br>        <span class="hljs-string">&quot;up&quot;</span>:     <span class="hljs-string">&quot;#e64b35&quot;</span>,   <span class="hljs-comment"># 红</span><br>        <span class="hljs-string">&quot;down&quot;</span>:   <span class="hljs-string">&quot;#3c5488&quot;</span>,   <span class="hljs-comment"># 蓝</span><br>        <span class="hljs-string">&quot;ns&quot;</span>:     <span class="hljs-string">&quot;gray&quot;</span>,      <span class="hljs-comment"># 灰</span><br>        <span class="hljs-string">&quot;target&quot;</span>: <span class="hljs-string">&quot;#9467bd&quot;</span>,   <span class="hljs-comment"># 目标基因高亮</span><br>    &#125;<br>    colors = &#123;**default_colors, **(colors <span class="hljs-keyword">or</span> &#123;&#125;)&#125;<br><br>    <span class="hljs-comment"># ---------- 2. 读取与清洗 ----------</span><br>    df = pd.read_csv(file,)<br><br>    df_clean = df.copy()<br>    finite_lfc = df_clean.loc[np.isfinite(df_clean[<span class="hljs-string">&quot;log2FoldChange&quot;</span>]), <span class="hljs-string">&quot;log2FoldChange&quot;</span>]<br>    max_fc, min_fc = finite_lfc.<span class="hljs-built_in">max</span>(), finite_lfc.<span class="hljs-built_in">min</span>()<br>    df_clean[<span class="hljs-string">&quot;log2FoldChange_clean&quot;</span>] = df_clean[<span class="hljs-string">&quot;log2FoldChange&quot;</span>].replace(<br>        [np.inf, -np.inf], [max_fc + <span class="hljs-number">1</span>, min_fc - <span class="hljs-number">1</span>]<br>    )<br>    df_clean[<span class="hljs-string">&quot;padj_clean&quot;</span>] = df_clean[<span class="hljs-string">&quot;padj&quot;</span>].clip(lower=padj_floor)<br>    df_clean[<span class="hljs-string">&quot;neg_log10_padj&quot;</span>] = -np.log10(df_clean[<span class="hljs-string">&quot;padj_clean&quot;</span>])<br><br>    <span class="hljs-comment"># ---------- 3. 三档分类 ----------</span><br>    padj_ok = df_clean[<span class="hljs-string">&quot;padj&quot;</span>] &lt; fdr_lim<br>    lfc = df_clean[<span class="hljs-string">&quot;log2FoldChange_clean&quot;</span>]<br>    df_clean[<span class="hljs-string">&quot;DE_status&quot;</span>] = <span class="hljs-string">&quot;Not significant&quot;</span><br>    df_clean.loc[padj_ok &amp; (lfc &gt;=  log2FoldChange_lim), <span class="hljs-string">&quot;DE_status&quot;</span>] = <span class="hljs-string">&quot;Up-regulated&quot;</span><br>    df_clean.loc[padj_ok &amp; (lfc &lt;= -log2FoldChange_lim), <span class="hljs-string">&quot;DE_status&quot;</span>] = <span class="hljs-string">&quot;Down-regulated&quot;</span><br><br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n差异表达基因统计:&quot;</span>)<br>    <span class="hljs-built_in">print</span>(df_clean[<span class="hljs-string">&quot;DE_status&quot;</span>].value_counts())<br><br>    status_style = &#123;<br>        <span class="hljs-string">&quot;Up-regulated&quot;</span>:    <span class="hljs-built_in">dict</span>(c=colors[<span class="hljs-string">&quot;up&quot;</span>],   alpha=<span class="hljs-number">0.5</span>, label=<span class="hljs-string">&quot;Up-regulated&quot;</span>),<br>        <span class="hljs-string">&quot;Down-regulated&quot;</span>:  <span class="hljs-built_in">dict</span>(c=colors[<span class="hljs-string">&quot;down&quot;</span>], alpha=<span class="hljs-number">0.5</span>, label=<span class="hljs-string">&quot;Down-regulated&quot;</span>),<br>        <span class="hljs-string">&quot;Not significant&quot;</span>: <span class="hljs-built_in">dict</span>(c=colors[<span class="hljs-string">&quot;ns&quot;</span>],   alpha=<span class="hljs-number">0.3</span>, label=<span class="hljs-string">&quot;Not significant&quot;</span>),<br>    &#125;<br><br>    <span class="hljs-comment"># ---------- 4. 散点 ----------</span><br>    fig, ax = plt.subplots(figsize=figsize)<br>    <span class="hljs-keyword">for</span> status, style <span class="hljs-keyword">in</span> status_style.items():<br>        mask = df_clean[<span class="hljs-string">&quot;DE_status&quot;</span>] == status<br>        <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> mask.<span class="hljs-built_in">any</span>():<br>            <span class="hljs-keyword">continue</span><br>        ax.scatter(<br>            df_clean.loc[mask, <span class="hljs-string">&quot;log2FoldChange_clean&quot;</span>],<br>            df_clean.loc[mask, <span class="hljs-string">&quot;neg_log10_padj&quot;</span>],<br>            s=<span class="hljs-number">15</span>, **style,<br>        )<br><br>    <span class="hljs-comment"># ---------- 5. 固定坐标轴范围----------</span><br>    xmax = <span class="hljs-built_in">max</span>(<span class="hljs-built_in">abs</span>(lfc.<span class="hljs-built_in">min</span>()), <span class="hljs-built_in">abs</span>(lfc.<span class="hljs-built_in">max</span>())) <span class="hljs-keyword">or</span> <span class="hljs-number">1.0</span><br>    ax.set_xlim(-xmax * <span class="hljs-number">1.1</span>, xmax * <span class="hljs-number">1.1</span>)   <span class="hljs-comment"># x 轴对称</span><br>    ax.set_ylim(<span class="hljs-number">0</span>, df_clean[<span class="hljs-string">&quot;neg_log10_padj&quot;</span>].<span class="hljs-built_in">max</span>() * <span class="hljs-number">1.1</span>)  <span class="hljs-comment"># y 从 0 起</span><br><br>    <span class="hljs-comment"># ---------- 6. 阈值线----------</span><br>    ax.axvline( log2FoldChange_lim, color=<span class="hljs-string">&quot;black&quot;</span>, ls=<span class="hljs-string">&quot;--&quot;</span>, alpha=<span class="hljs-number">0.5</span>, lw=<span class="hljs-number">1</span>)<br>    ax.axvline(-log2FoldChange_lim, color=<span class="hljs-string">&quot;black&quot;</span>, ls=<span class="hljs-string">&quot;--&quot;</span>, alpha=<span class="hljs-number">0.5</span>, lw=<span class="hljs-number">1</span>)<br>    ax.axhline(-np.log10(fdr_lim),  color=<span class="hljs-string">&quot;black&quot;</span>, ls=<span class="hljs-string">&quot;--&quot;</span>, alpha=<span class="hljs-number">0.5</span>, lw=<span class="hljs-number">1</span>)<br><br>    <span class="hljs-comment"># ---------- 7. 阈值文字----------</span><br>    _, x_max = ax.get_xlim()<br>    _, y_max = ax.get_ylim()<br>    ax.text( log2FoldChange_lim + <span class="hljs-number">0.05</span>, y_max * <span class="hljs-number">0.9</span>,<br>             <span class="hljs-string">rf&quot;log$_2$(FC) = <span class="hljs-subst">&#123;log2FoldChange_lim&#125;</span>&quot;</span>,<br>             fontsize=<span class="hljs-number">10</span>, ha=<span class="hljs-string">&quot;left&quot;</span>,  va=<span class="hljs-string">&quot;top&quot;</span>)<br>    ax.text(-log2FoldChange_lim - <span class="hljs-number">0.05</span>, y_max * <span class="hljs-number">0.9</span>,<br>             <span class="hljs-string">rf&quot;log$_2$(FC) = -<span class="hljs-subst">&#123;log2FoldChange_lim&#125;</span>&quot;</span>,<br>             fontsize=<span class="hljs-number">10</span>, ha=<span class="hljs-string">&quot;right&quot;</span>, va=<span class="hljs-string">&quot;top&quot;</span>)<br>    ax.text(x_max * <span class="hljs-number">0.9</span>, -np.log10(fdr_lim) + <span class="hljs-number">0.05</span>,<br>             <span class="hljs-string">f&quot;adj P = <span class="hljs-subst">&#123;fdr_lim&#125;</span>&quot;</span>,<br>             fontsize=<span class="hljs-number">10</span>, ha=<span class="hljs-string">&quot;right&quot;</span>, va=<span class="hljs-string">&quot;bottom&quot;</span>)<br><br>    <span class="hljs-comment"># ---------- 8. 目标基因高亮 + 自动避让----------</span><br>    handles, labels = ax.get_legend_handles_labels()<br>    <span class="hljs-keyword">if</span> targetname:<br>        targets = df_clean[df_clean[id_col].isin(targetname)]<br>        target_scatter = <span class="hljs-literal">None</span><br>        texts = []<br>        <span class="hljs-keyword">for</span> _, row <span class="hljs-keyword">in</span> targets.iterrows():<br>            target_scatter = ax.scatter(<br>                row[<span class="hljs-string">&quot;log2FoldChange_clean&quot;</span>], row[<span class="hljs-string">&quot;neg_log10_padj&quot;</span>],<br>                c=colors[<span class="hljs-string">&quot;target&quot;</span>], s=<span class="hljs-number">30</span>, edgecolors=<span class="hljs-string">&quot;black&quot;</span>,<br>                linewidth=<span class="hljs-number">1.5</span>, zorder=<span class="hljs-number">5</span>,<br>            )<br>            <span class="hljs-keyword">if</span> label_targets:<br>                texts.append(ax.text(<br>                    row[<span class="hljs-string">&quot;log2FoldChange_clean&quot;</span>], row[<span class="hljs-string">&quot;neg_log10_padj&quot;</span>],<br>                    row[id_col], fontsize=<span class="hljs-number">11</span>, alpha=<span class="hljs-number">0.85</span>,<br>                ))<br>        <span class="hljs-keyword">if</span> target_scatter <span class="hljs-keyword">is</span> <span class="hljs-keyword">not</span> <span class="hljs-literal">None</span>:<br>            handles.append(target_scatter)<br>            labels.append(<span class="hljs-string">&quot;Target gene&quot;</span>)<br>        <span class="hljs-keyword">if</span> texts:<br>            adjust_text(texts, ax=ax,<br>                        arrowprops=<span class="hljs-built_in">dict</span>(arrowstyle=<span class="hljs-string">&quot;-&quot;</span>, color=<span class="hljs-string">&quot;gray&quot;</span>, alpha=<span class="hljs-number">0.5</span>))<br><br>    <span class="hljs-comment"># ---------- 9. 图例与标签 ----------</span><br>    ax.legend(handles, labels, loc=<span class="hljs-string">&quot;upper right&quot;</span>, frameon=<span class="hljs-literal">True</span>, fancybox=<span class="hljs-literal">True</span>)<br>    ax.set_xlabel(<span class="hljs-string">r&quot;log$_2$(Fold Change)&quot;</span>, labelpad=<span class="hljs-number">10</span>)<br>    ax.set_ylabel(<span class="hljs-string">r&quot;-log$_&#123;10&#125;$(Adjusted p-value)&quot;</span>, labelpad=<span class="hljs-number">10</span>)<br>    ax.set_title(title, fontsize=<span class="hljs-number">18</span>, pad=<span class="hljs-number">10</span>)<br><br>    plt.tight_layout()<br><br>    <span class="hljs-comment"># ---------- 10. 保存 ----------</span><br>    <span class="hljs-keyword">if</span> save:<br>        plt.savefig(<span class="hljs-string">f&quot;<span class="hljs-subst">&#123;outputname&#125;</span>.png&quot;</span>, dpi=dpi, bbox_inches=<span class="hljs-string">&quot;tight&quot;</span>)<br>        plt.savefig(<span class="hljs-string">f&quot;<span class="hljs-subst">&#123;outputname&#125;</span>.pdf&quot;</span>, bbox_inches=<span class="hljs-string">&quot;tight&quot;</span>)<br>        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;图形已保存为 <span class="hljs-subst">&#123;outputname&#125;</span>.png 和 <span class="hljs-subst">&#123;outputname&#125;</span>.pdf&quot;</span>)<br><br>    <span class="hljs-keyword">return</span> fig, ax<br></code></pre></td></tr></table></figure>
+
+<p>调用示例代码如下:</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs python">plot_volcano(<br>    file=<span class="hljs-string">&quot;result/fission_volcano_15min_vs_0min_classified.csv&quot;</span>,<br>    save=<span class="hljs-literal">False</span>,<br>    outputname=<span class="hljs-string">&#x27;&#x27;</span>,<br>    title=<span class="hljs-string">&quot;15min vs 0min Differential Expression&quot;</span>,<br>    targetname=[<span class="hljs-string">&quot;SPAC212.11&quot;</span>, <span class="hljs-string">&quot;SPAC212.09c&quot;</span>],<br>    id_col=<span class="hljs-string">&quot;gene_id&quot;</span>,<br>)<br></code></pre></td></tr></table></figure>
+
+<p>示例结果:</p>
+<table>
+<thead>
+<tr>
+<th>DE_status</th>
+<th align="right">count</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Not significant</td>
+<td align="right">5807</td>
+</tr>
+<tr>
+<td>Down-regulated</td>
+<td align="right">376</td>
+</tr>
+<tr>
+<td>Up-regulated</td>
+<td align="right">277</td>
+</tr>
+<tr>
+<td><strong>合计</strong></td>
+<td align="right"><strong>6460</strong></td>
+</tr>
+</tbody></table>
+<p><img src="/./%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/%E7%81%AB%E5%B1%B1%E5%9B%BE%E7%BB%98%E5%88%B6%E5%87%BD%E6%95%B0%E8%B0%83%E7%94%A8%E7%BB%93%E6%9E%9C.png" srcset="/img/loading.gif" lazyload alt="火山图绘制函数调用结果"></p>
+<h2 id="4-批量处理"><a href="#4-批量处理" class="headerlink" title="4. 批量处理"></a>4. 批量处理</h2><p>将上述函数保存到 <code>./code/plot_volcano.py</code>，再通过循环对每个比较组各调用一次绘图函数，即可实现批量处理，既快捷，也避免了逐组复制代码时改漏参数。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">from</span> plot_volcano <span class="hljs-keyword">import</span> plot_volcano <br><br>result_dir = <span class="hljs-string">&quot;result&quot;</span><br>groups = [<br>    <span class="hljs-string">&quot;15min_vs_0min&quot;</span>,<br>    <span class="hljs-string">&quot;30min_vs_0min&quot;</span>,<br>    <span class="hljs-string">&quot;60min_vs_0min&quot;</span>,<br>    <span class="hljs-string">&quot;120min_vs_0min&quot;</span>,<br>    <span class="hljs-string">&quot;180min_vs_0min&quot;</span>,<br>]<br>targets = [<span class="hljs-string">&quot;SPAC212.11&quot;</span>, <span class="hljs-string">&quot;SPAC212.09c&quot;</span>]<br><br><span class="hljs-keyword">for</span> grp <span class="hljs-keyword">in</span> groups:<br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\n===== 绘制 <span class="hljs-subst">&#123;grp&#125;</span> 火山图 =====&quot;</span>)<br>    plot_volcano(<br>        file=<span class="hljs-string">f&quot;<span class="hljs-subst">&#123;result_dir&#125;</span>/fission_volcano_<span class="hljs-subst">&#123;grp&#125;</span>_classified.csv&quot;</span>,<br>        outputname=<span class="hljs-string">f&quot;<span class="hljs-subst">&#123;result_dir&#125;</span>/fission_volcano_<span class="hljs-subst">&#123;grp&#125;</span>_classified&quot;</span>,<br>        title=<span class="hljs-string">f&quot;<span class="hljs-subst">&#123;grp&#125;</span> Differential Expression&quot;</span>,<br>        targetname=targets,<br>        id_col=<span class="hljs-string">&quot;gene_id&quot;</span>,<br>    )<br></code></pre></td></tr></table></figure>
+
+<hr>
+<p>细心的读者或许已经发现：当比较的组别增多时，逐组绘制火山图会使图表数量增多，既不便于整体展示和比较，读者也容易遗漏组间差异。为此，笔者将在下一篇中介绍多组火山图的绘制，敬请期待！</p>
+<p>如果各位读者朋友在复现数据或后续分析中遇到bug，或有更好的整理思路想分享，亦或发现教程有待优化之处，都非常欢迎发邮件至 <strong><a href="mailto:&#97;&#x75;&#114;&#111;&#114;&#97;&#104;&#105;&#x6b;&#101;&#114;&#x40;&#x31;&#54;&#x33;&#x2e;&#99;&#111;&#109;">aurorahiker@163.com</a></strong> 与笔者交流。</p>
+<hr>
+<h2 id="参考与引用"><a href="#参考与引用" class="headerlink" title="参考与引用"></a>参考与引用</h2><section class="footnotes" role="doc-endnotes">
+  <ol>
+    <li id="fn1">Love MI, Huber W, Anders S. Moderated estimation of fold change and dispersion for RNA-seq data with DESeq2. <em>Genome Biology</em>, 2014, 15(12):550. <a target="_blank" rel="noopener" href="https://doi.org/10.1186/s13059-014-0550-8">论文全文</a>。<a href="#fnref1">↩</a></li>
+    <li id="fn2">Benjamini Y, Hochberg Y. Controlling the False Discovery Rate: A Practical and Powerful Approach to Multiple Testing. <em>Journal of the Royal Statistical Society: Series B (Methodological)</em>, 1995, 57(1):289–300. <a target="_blank" rel="noopener" href="https://doi.org/10.1111/j.2517-6161.1995.tb02031.x">论文全文</a>。<a href="#fnref2">↩</a></li>
+  </ol>
+</section>
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/RNA-seq%E5%9F%BA%E5%9B%A0%E8%A1%A8%E8%BE%BE%E7%9F%A9%E9%98%B5%E5%88%86%E6%9E%90%E5%AE%9E%E6%88%98/" class="category-chain-item">RNA-seq基因表达矩阵分析实战</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/Python-%E5%85%A5%E9%97%A8/" class="print-no-link">#Python 入门</a>
+      
+        <a href="/tags/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/" class="print-no-link">#转录组数据分析</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>RNA-seq基因表达矩阵分析实战(2)——火山图与模块化编程</div>
+      <div>https://aurorahiker.github.io/2026/12/02/RNA-seq基因表达矩阵分析实战-2-——火山图与模块化编程/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>AuroraHiker</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026-12-02</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/2026/12/02/RNA-seq%E5%9F%BA%E5%9B%A0%E8%A1%A8%E8%BE%BE%E7%9F%A9%E9%98%B5%E5%88%86%E6%9E%90%E5%AE%9E%E6%88%98-1-%E2%80%94%E2%80%94%E5%87%86%E5%A4%87%E9%98%B6%E6%AE%B5/" title="RNA-seq基因表达矩阵分析实战(1)——准备阶段">
+                        <span class="hidden-mobile">RNA-seq基因表达矩阵分析实战(1)——准备阶段</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>

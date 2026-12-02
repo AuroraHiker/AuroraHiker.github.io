@@ -27,7 +27,7 @@
 <meta property="og:description" content="本系列教程面向已经具备 Python 和 Pandas 基础的读者。我们将以转录组数据为例，介绍如何整理差异表达矩阵、可视化差异表达结果、进行 DAVID GO&#x2F;KEGG 富集分析，以及展示 KEGG 通路图。掌握这些方法后，只需根据数据格式和研究目的微调代码，即可复用于芯片、蛋白质组等数据的分析。 对于编程基础较为薄弱的读者，建议先学习 Python 入门系列，尤其是 Python 入">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2026-12-01T21:41:45.000Z">
-<meta property="article:modified_time" content="2026-12-02T02:19:41.606Z">
+<meta property="article:modified_time" content="2026-12-02T05:06:44.694Z">
 <meta property="article:author" content="AuroraHiker">
 <meta property="article:tag" content="Python 入门">
 <meta property="article:tag" content="转录组数据分析">
@@ -434,20 +434,20 @@
 </tr>
 </tbody></table>
 <p>以第一行的基因 <code>SPAC212.11</code> 为例，它在 <code>15min_vs_0min</code> 中的 <code>log2FoldChange</code> 约为 1.46，换算后，15 分钟时的表达量估计约为 0 分钟时的 2.75 倍。它的原始 P 值约为 0.019，校正后约为 0.058。如果采用 <code>padj &lt; 0.05</code> 作为显著性标准，该基因在此次比较中没有达到阈值。下一篇画火山图时，我们会用横坐标展示变化方向和幅度，用纵坐标展示显著性。</p>
-<h2 id="2-环境和工作区准备"><a href="#2-环境和工作区准备" class="headerlink" title="2. 环境和工作区准备"></a>2. 环境和工作区准备</h2><h3 id="2-1-环境准备"><a href="#2-1-环境准备" class="headerlink" title="2.1 环境准备"></a>2.1 环境准备</h3><p>本系列教程需要用到 pandas、numpy、scipy、statsmodels、matplotlib、seaborn 等包。安装命令如下：</p>
-<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs shell">pip install pandas numpy scipy statsmodels matplotlib seaborn<br></code></pre></td></tr></table></figure>
+<h2 id="2-环境和工作区准备"><a href="#2-环境和工作区准备" class="headerlink" title="2. 环境和工作区准备"></a>2. 环境和工作区准备</h2><h3 id="2-1-环境准备"><a href="#2-1-环境准备" class="headerlink" title="2.1 环境准备"></a>2.1 环境准备</h3><p>本系列教程需要用到 pandas、numpy、scipy、statsmodels、matplotlib、seaborn adjustText等包。安装命令如下：</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs shell">pip install pandas numpy scipy statsmodels matplotlib seaborn adjustText<br></code></pre></td></tr></table></figure>
 
 <p>安装完成后，可通过以下代码检查相关包能否正常导入和调用：</p>
-<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">from</span> pathlib <span class="hljs-keyword">import</span> Path<br><span class="hljs-keyword">import</span> re<br><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np<br><span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd<br><span class="hljs-keyword">import</span> matplotlib.pyplot <span class="hljs-keyword">as</span> plt<br><span class="hljs-keyword">from</span> scipy.stats <span class="hljs-keyword">import</span> ttest_rel<br><span class="hljs-keyword">from</span> statsmodels.stats.multitest <span class="hljs-keyword">import</span> multipletests<br></code></pre></td></tr></table></figure>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">from</span> pathlib <span class="hljs-keyword">import</span> Path<br><span class="hljs-keyword">import</span> re<br><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np<br><span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd<br><span class="hljs-keyword">import</span> matplotlib.pyplot <span class="hljs-keyword">as</span> plt<br><span class="hljs-keyword">from</span> scipy.stats <span class="hljs-keyword">import</span> ttest_rel<br><span class="hljs-keyword">from</span> statsmodels.stats.multitest <span class="hljs-keyword">import</span> multipletests<br><span class="hljs-keyword">from</span> adjustText <span class="hljs-keyword">import</span> adjust_text<br></code></pre></td></tr></table></figure>
 
 <h3 id="2-2-工作区准备"><a href="#2-2-工作区准备" class="headerlink" title="2.2 工作区准备"></a>2.2 工作区准备</h3><p>建议按如下结构创建并划分工作目录，分别存放数据、代码和结果：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs text">- RNA-seq<br>  - code # 分析脚本<br>  - result # 绘图数据、结果图<br>  - data # 原始、过程数据<br>    - GSE40419_LC-87_RPKM_expression.txt # 示例表达矩阵<br></code></pre></td></tr></table></figure>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs text">- RNA-seq<br>  - code # 分析脚本<br>  - result # 绘图数据、结果图<br>  - data # 原始、过程数据<br>    - fission_volcano.csv # 示例数据<br></code></pre></td></tr></table></figure>
 <blockquote>
 <p>其中，<code>code</code> 用于存放分析脚本，<code>result</code> 用于存放绘图数据和结果图，<code>data</code> 用于存放示例表达矩阵及分析过程中生成的数据文件。</p>
 </blockquote>
 <hr>
 <p>至此，本系列教程的环境准备和示例数据介绍就完成了。请先下载示例数据并做初步了解，为后续学习做好准备。</p>
-<p>如果各位读者朋友在复现数据或后续分析中遇到卡点，或有更好的整理思路想分享，亦或发现教程有待优化之处，都非常欢迎发邮件至 <strong><a href="mailto:&#97;&#117;&#x72;&#111;&#x72;&#x61;&#104;&#x69;&#x6b;&#101;&#x72;&#64;&#x31;&#54;&#x33;&#x2e;&#99;&#x6f;&#109;">aurorahiker@163.com</a></strong> 与笔者交流。下一篇将正式进入火山图的绘制，敬请期待！</p>
+<p>如果各位读者朋友在复现数据或后续分析中遇到卡点，或有更好的整理思路想分享，亦或发现教程有待优化之处，都非常欢迎发邮件至 <strong><a href="mailto:&#97;&#117;&#114;&#111;&#114;&#x61;&#x68;&#x69;&#x6b;&#101;&#x72;&#64;&#x31;&#54;&#x33;&#46;&#x63;&#x6f;&#x6d;">aurorahiker@163.com</a></strong> 与笔者交流。下一篇将正式进入火山图的绘制，敬请期待！</p>
 <hr>
 <h2 id="参考与引用"><a href="#参考与引用" class="headerlink" title="参考与引用"></a>参考与引用</h2><section class="footnotes" role="doc-endnotes">
   <ol>
@@ -545,6 +545,12 @@
                 <div class="post-prevnext my-3">
                   <article class="post-prev col-6">
                     
+                    
+                      <a href="/2026/12/02/RNA-seq%E5%9F%BA%E5%9B%A0%E8%A1%A8%E8%BE%BE%E7%9F%A9%E9%98%B5%E5%88%86%E6%9E%90%E5%AE%9E%E6%88%98-2-%E2%80%94%E2%80%94%E7%81%AB%E5%B1%B1%E5%9B%BE%E4%B8%8E%E6%A8%A1%E5%9D%97%E5%8C%96%E7%BC%96%E7%A8%8B/" title="RNA-seq基因表达矩阵分析实战(2)——火山图与模块化编程">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">RNA-seq基因表达矩阵分析实战(2)——火山图与模块化编程</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
                     
                   </article>
                   <article class="post-next col-6">
