@@ -41,10 +41,10 @@ date: 2026-12-02 05:41:45
 
 ### 2.1 环境准备
 
-本系列教程需要用到 pandas、numpy、scipy、statsmodels、matplotlib、seaborn 等包。安装命令如下：
+本系列教程需要用到 pandas、numpy、scipy、statsmodels、matplotlib、seaborn adjustText等包。安装命令如下：
 
 ```shell
-pip install pandas numpy scipy statsmodels matplotlib seaborn
+pip install pandas numpy scipy statsmodels matplotlib seaborn adjustText
 ```
 
 安装完成后，可通过以下代码检查相关包能否正常导入和调用：
@@ -57,6 +57,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from scipy.stats import ttest_rel
 from statsmodels.stats.multitest import multipletests
+from adjustText import adjust_text
 ```
 
 ### 2.2 工作区准备
@@ -68,7 +69,7 @@ from statsmodels.stats.multitest import multipletests
   - code # 分析脚本
   - result # 绘图数据、结果图
   - data # 原始、过程数据
-    - GSE40419_LC-87_RPKM_expression.txt # 示例表达矩阵
+    - fission_volcano.csv # 示例数据
 ```
 > 其中，`code` 用于存放分析脚本，`result` 用于存放绘图数据和结果图，`data` 用于存放示例表达矩阵及分析过程中生成的数据文件。
 
