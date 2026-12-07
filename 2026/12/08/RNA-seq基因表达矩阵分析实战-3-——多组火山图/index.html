@@ -1,0 +1,1021 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/image/%E9%BB%91%E6%B4%9E.png">
+  <link rel="icon" href="/image/%E9%BB%91%E6%B4%9E.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="AuroraHiker">
+  <meta name="keywords" content="技术,博客,编程,生信">
+  
+    <meta name="description" content="本系列前两篇已完成数据准备、差异表达指标介绍和火山图的绘制。当比较的组别增多时，两两比较的组合也会随之增加，逐组绘制火山图会让图表数量变多，不便于整体展示和比较，读者也容易遗漏组间差异。 事实上，火山图有一个维度处于‘被浪费’的状态：我们并不关心实际P值到底有多小，而更关心是否显著，因此，相对于我们的关注点而言，P值更像是分类变量，而非连续变量；只需用一对区分度高的颜色加以标识即可。这样“节约”出">
+<meta property="og:type" content="article">
+<meta property="og:title" content="RNA-seq基因表达矩阵分析实战(3)——多组火山图">
+<meta property="og:url" content="https://aurorahiker.github.io/2026/12/08/RNA-seq%E5%9F%BA%E5%9B%A0%E8%A1%A8%E8%BE%BE%E7%9F%A9%E9%98%B5%E5%88%86%E6%9E%90%E5%AE%9E%E6%88%98-3-%E2%80%94%E2%80%94%E5%A4%9A%E7%BB%84%E7%81%AB%E5%B1%B1%E5%9B%BE/index.html">
+<meta property="og:site_name" content="AuroraHiker’s Code Trail">
+<meta property="og:description" content="本系列前两篇已完成数据准备、差异表达指标介绍和火山图的绘制。当比较的组别增多时，两两比较的组合也会随之增加，逐组绘制火山图会让图表数量变多，不便于整体展示和比较，读者也容易遗漏组间差异。 事实上，火山图有一个维度处于‘被浪费’的状态：我们并不关心实际P值到底有多小，而更关心是否显著，因此，相对于我们的关注点而言，P值更像是分类变量，而非连续变量；只需用一对区分度高的颜色加以标识即可。这样“节约”出">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://aurorahiker.github.io/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/%E5%A4%9A%E7%BB%84%E7%81%AB%E5%B1%B1%E5%9B%BE1.png">
+<meta property="og:image" content="https://aurorahiker.github.io/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/%E5%A4%9A%E7%BB%84%E7%81%AB%E5%B1%B1%E5%9B%BE2.png">
+<meta property="og:image" content="https://aurorahiker.github.io/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/%E5%A4%9A%E7%BB%84%E7%81%AB%E5%B1%B1%E5%9B%BE3.png">
+<meta property="article:published_time" content="2026-12-07T20:46:00.000Z">
+<meta property="article:modified_time" content="2026-12-07T20:56:53.788Z">
+<meta property="article:author" content="AuroraHiker">
+<meta property="article:tag" content="Python 入门">
+<meta property="article:tag" content="数据可视化">
+<meta property="article:tag" content="转录组数据分析">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://aurorahiker.github.io/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/%E5%A4%9A%E7%BB%84%E7%81%AB%E5%B1%B1%E5%9B%BE1.png">
+  
+  
+  
+  <title>RNA-seq基因表达矩阵分析实战(3)——多组火山图 - AuroraHiker’s Code Trail</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"aurorahiker.github.io","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>AuroraHiker’s Code Trail</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>首页</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>归档</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>分类</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>标签</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>关于</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>搜索</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="开灯"
+               data-label-dark="关灯">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">关灯</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="RNA-seq基因表达矩阵分析实战(3)——多组火山图"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-author" aria-hidden="true"></i>
+        AuroraHiker
+      </span>
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-08 04:46" pubdate>
+          2026年12月8日 凌晨
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          8.4k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          70 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">RNA-seq基因表达矩阵分析实战(3)——多组火山图</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>本系列前两篇已完成数据准备、差异表达指标介绍和火山图的绘制。当比较的组别增多时，两两比较的组合也会随之增加，逐组绘制火山图会让图表数量变多，不便于整体展示和比较，读者也容易遗漏组间差异。</p>
+<p>事实上，火山图有一个维度处于‘被浪费’的状态：我们并不关心实际P值到底有多小，而更关心是否显著，因此，相对于我们的关注点而言，P值更像是分类变量，而非连续变量；只需用一对区分度高的颜色加以标识即可。这样“节约”出来的维度便可用来展示不同的比较组，这正是本篇博客要介绍的多组火山图<sup id="ref-multi-volcano-back"><a href="#ref-multi-volcano">[1]</a></sup>。</p></p>
+<p>本篇继续使用 <code>fission_volcano.csv</code>，把 15、30、60、120、180 分钟相对于 0 分钟的五组差异表达结果放到同一张图中。最终图形的每个竖直区域对应一个比较组，散点的高度表示 <code>log2FoldChange</code>，颜色表示 <code>padj</code> 是否小于 0.05 (或其他阈值)。这个布局适合快速比较多个时间点的整体变化，也可以迁移到多个处理组、疾病分期或不同实验条件。</p>
+<hr>
+<h2 id="1-数据准备"><a href="#1-数据准备" class="headerlink" title="1. 数据准备"></a>1. 数据准备</h2><h3 id="1-1-模块与数据导入"><a href="#1-1-模块与数据导入" class="headerlink" title="1.1 模块与数据导入"></a>1.1 模块与数据导入</h3><p>首先导入本篇所需的模块，读取合并后的差异表达数据。需要注意的是，多组火山图所需的必要信息不仅包括火山图基本的基因名、差异倍数和显著性，还需要分组信息，即示例数据中的 <code>[&quot;gene_id&quot;, &quot;log2FoldChange&quot;, &quot;padj&quot;, &quot;comparison&quot;]</code> 四列。</p>
+<p>在实际应用中，不同软件或公司给出的列名和格式可能存在差异，例如基因名可能写作 <code>Name</code>、<code>gene</code> 或 <code>symbol</code>等，校正后的 P 值可能写作 <code>FDR</code> 或 <code>adj.P.Val</code>等。这些都需要在绘图前进行调整。由于本系列上篇博客和 Python 入门系列博客已介绍过 pandas 数据处理，本文不再赘述，感兴趣的读者可自行查阅。</p>
+<p>与上篇博客一致，导入模块和数据后，先查看数据结构。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">from</span> pathlib <span class="hljs-keyword">import</span> Path<br><span class="hljs-keyword">import</span> seaborn <span class="hljs-keyword">as</span> sns;<br><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np<br><span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd<br><span class="hljs-keyword">import</span> matplotlib.pyplot <span class="hljs-keyword">as</span> plt<br><span class="hljs-keyword">import</span> matplotlib.patches <span class="hljs-keyword">as</span> patches<br><span class="hljs-keyword">import</span> matplotlib.ticker <span class="hljs-keyword">as</span> ticker<br><span class="hljs-keyword">try</span>:<br>    <span class="hljs-keyword">from</span> adjustText <span class="hljs-keyword">import</span> adjust_text<br><span class="hljs-keyword">except</span> ImportError:<br>    adjust_text = <span class="hljs-literal">None</span><br><br><br>df = pd.read_csv(Path(<span class="hljs-string">&quot;data&quot;</span>) / <span class="hljs-string">&quot;fission_volcano.csv&quot;</span>)<br><span class="hljs-built_in">print</span>(df.groupby(<span class="hljs-string">&quot;comparison&quot;</span>, sort=<span class="hljs-literal">False</span>).size())<br><span class="hljs-built_in">print</span>(df[[<span class="hljs-string">&quot;gene_id&quot;</span>, <span class="hljs-string">&quot;comparison&quot;</span>, <span class="hljs-string">&quot;log2FoldChange&quot;</span>, <span class="hljs-string">&quot;padj&quot;</span>]].head())<br></code></pre></td></tr></table></figure>
+
+<p>输出：</p>
+<table>
+<thead>
+<tr>
+<th>comparison</th>
+<th align="right">count</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>15min_vs_0min</td>
+<td align="right">7039</td>
+</tr>
+<tr>
+<td>30min_vs_0min</td>
+<td align="right">7039</td>
+</tr>
+<tr>
+<td>60min_vs_0min</td>
+<td align="right">7039</td>
+</tr>
+<tr>
+<td>120min_vs_0min</td>
+<td align="right">7039</td>
+</tr>
+<tr>
+<td>180min_vs_0min</td>
+<td align="right">7039</td>
+</tr>
+</tbody></table>
+<table>
+<thead>
+<tr>
+<th>gene_id</th>
+<th>comparison</th>
+<th align="right">log2FoldChange</th>
+<th align="right">padj</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SPAC212.11</td>
+<td>15min_vs_0min</td>
+<td align="right">1.461639</td>
+<td align="right">0.058154</td>
+</tr>
+<tr>
+<td>SPAC212.09c</td>
+<td>15min_vs_0min</td>
+<td align="right">0.486514</td>
+<td align="right">0.335226</td>
+</tr>
+<tr>
+<td>SPNCRNA.70</td>
+<td>15min_vs_0min</td>
+<td align="right">0.000000</td>
+<td align="right">NaN</td>
+</tr>
+<tr>
+<td>SPAC212.12</td>
+<td>15min_vs_0min</td>
+<td align="right">1.323127</td>
+<td align="right">NaN</td>
+</tr>
+<tr>
+<td>SPAC212.04c</td>
+<td>15min_vs_0min</td>
+<td align="right">-0.284344</td>
+<td align="right">0.733107</td>
+</tr>
+</tbody></table>
+<h3 id="1-2-整理绘图数据"><a href="#1-2-整理绘图数据" class="headerlink" title="1.2 整理绘图数据"></a>1.2 整理绘图数据</h3><p>与火山图相比，多组火山图的颜色分类只需要有效的校正 P 值标签，因此无需取对数，可保留报告为 0 的数值； y 轴是 <code>log2FoldChange</code>，x 轴是不同比较组。基于这样的数据要求，整理数据的方式如下：</p>
+<ol>
+<li><p>处理缺失值</p>
+ <figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs python">plot_df = df.copy()<br>plot_df = plot_df.dropna(subset=[<span class="hljs-string">&quot;log2FoldChange&quot;</span>, <span class="hljs-string">&quot;padj&quot;</span>])<br><br><span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;可绘制行数：<span class="hljs-subst">&#123;<span class="hljs-built_in">len</span>(plot_df)&#125;</span> / <span class="hljs-subst">&#123;<span class="hljs-built_in">len</span>(df)&#125;</span>&quot;</span>)<br><br><span class="hljs-comment"># 可绘制行数：31130 / 35195</span><br></code></pre></td></tr></table></figure>
+</li>
+<li><p>固定的比较组的排列顺序</p>
+<p> Pandas 可能默认按照字母顺序排列比较组。为使图形符合时间顺序，先明确指定 <code>comparison_order</code>。后续所有涉及顺序的设置均以该列表为准。</p>
+ <figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs python">comparison_order = [<br>    <span class="hljs-string">&quot;15min_vs_0min&quot;</span>,<br>    <span class="hljs-string">&quot;30min_vs_0min&quot;</span>,<br>    <span class="hljs-string">&quot;60min_vs_0min&quot;</span>,<br>    <span class="hljs-string">&quot;120min_vs_0min&quot;</span>,<br>    <span class="hljs-string">&quot;180min_vs_0min&quot;</span>,<br>]<br></code></pre></td></tr></table></figure>
+</li>
+<li><p>设置显著性标签和颜色</p>
+ <figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><code class="hljs python">plot_df = plot_df[plot_df[<span class="hljs-string">&quot;comparison&quot;</span>].isin(comparison_order)].copy()<br><br><span class="hljs-comment"># 设置显著性阈值</span><br>a = <span class="hljs-number">0.05</span><br>plot_df[<span class="hljs-string">&quot;significance&quot;</span>] = np.where(<br>    plot_df[<span class="hljs-string">&quot;padj&quot;</span>] &lt; a,<br>    <span class="hljs-string">&quot;adjusted P &lt; &quot;</span> + <span class="hljs-built_in">str</span>(a),<br>    <span class="hljs-string">&quot;adjusted P &gt;= &quot;</span> + <span class="hljs-built_in">str</span>(a),<br>)<br><br><span class="hljs-comment"># 设置组别标签，按 comparison_order 顺序为各比较组分配数字标签（绘图坐标）</span><br>plot_df[<span class="hljs-string">&quot;x&quot;</span>] = plot_df[<span class="hljs-string">&quot;comparison&quot;</span>].<span class="hljs-built_in">map</span>(<br>    &#123;group: i <span class="hljs-keyword">for</span> i, group <span class="hljs-keyword">in</span> <span class="hljs-built_in">enumerate</span>(comparison_order)&#125;<br>)<br><br><span class="hljs-built_in">print</span>(plot_df.groupby(<span class="hljs-string">&quot;comparison&quot;</span>, sort=<span class="hljs-literal">False</span>)[<span class="hljs-string">&quot;significance&quot;</span>].value_counts())<br></code></pre></td></tr></table></figure>
+
+<blockquote>
+<p><code>x</code> 是人为分配的离散位置，即绘图的横轴坐标。第一组位于 0，第二组位于 1，以此类推。散点稍后会在这个位置附近加入小幅随机抖动，否则同一组的所有点会完全重叠在一条竖线上。</p>
+</blockquote>
+<p> 输出：</p>
+<table>
+<thead>
+<tr>
+<th>comparison</th>
+<th>significance</th>
+<th align="right">count</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>15min_vs_0min</td>
+<td>adjusted P &gt;&#x3D; 0.05</td>
+<td align="right">4394</td>
+</tr>
+<tr>
+<td>15min_vs_0min</td>
+<td>adjusted P &lt; 0.05</td>
+<td align="right">2066</td>
+</tr>
+<tr>
+<td>30min_vs_0min</td>
+<td>adjusted P &gt;&#x3D; 0.05</td>
+<td align="right">4129</td>
+</tr>
+<tr>
+<td>30min_vs_0min</td>
+<td>adjusted P &lt; 0.05</td>
+<td align="right">2331</td>
+</tr>
+<tr>
+<td>60min_vs_0min</td>
+<td>adjusted P &gt;&#x3D; 0.05</td>
+<td align="right">4891</td>
+</tr>
+<tr>
+<td>60min_vs_0min</td>
+<td>adjusted P &lt; 0.05</td>
+<td align="right">1309</td>
+</tr>
+<tr>
+<td>120min_vs_0min</td>
+<td>adjusted P &gt;&#x3D; 0.05</td>
+<td align="right">5649</td>
+</tr>
+<tr>
+<td>120min_vs_0min</td>
+<td>adjusted P &lt; 0.05</td>
+<td align="right">421</td>
+</tr>
+<tr>
+<td>180min_vs_0min</td>
+<td>adjusted P &gt;&#x3D; 0.05</td>
+<td align="right">5552</td>
+</tr>
+<tr>
+<td>180min_vs_0min</td>
+<td>adjusted P &lt; 0.05</td>
+<td align="right">388</td>
+</tr>
+</tbody></table>
+</li>
+</ol>
+<h2 id="2-绘图"><a href="#2-绘图" class="headerlink" title="2. 绘图"></a>2. 绘图</h2><h3 id="2-1-设置整体风格"><a href="#2-1-设置整体风格" class="headerlink" title="2.1 设置整体风格"></a>2.1 设置整体风格</h3><p>总体绘图风格延续上篇博文，字体、字号和颜色可按需修改。需要注意的是，代码设置了随机种子 <code>np.random.seed(42)</code>，使随机抖动结果可重复；这样同一份数据多次运行时，点的位置不会发生变化。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br></pre></td><td class="code"><pre><code class="hljs python">plt.rcParams.update(&#123;<br>    <span class="hljs-string">&#x27;font.family&#x27;</span>: <span class="hljs-string">&#x27;Times New Roman&#x27;</span>,   <span class="hljs-comment"># 字体设置</span><br>    <span class="hljs-string">&#x27;font.weight&#x27;</span>: <span class="hljs-string">&#x27;bold&#x27;</span>,<br>    <span class="hljs-string">&#x27;axes.labelweight&#x27;</span>: <span class="hljs-string">&#x27;bold&#x27;</span>,<br>    <span class="hljs-string">&#x27;axes.titleweight&#x27;</span>: <span class="hljs-string">&#x27;bold&#x27;</span>,<br>    <span class="hljs-string">&quot;font.size&quot;</span>: <span class="hljs-number">16</span>,                 <span class="hljs-comment"># 基础字号</span><br>    <span class="hljs-string">&quot;axes.labelsize&quot;</span>: <span class="hljs-number">16</span>,            <span class="hljs-comment"># 轴标签字号</span><br>    <span class="hljs-string">&quot;xtick.labelsize&quot;</span>: <span class="hljs-number">14</span>,           <span class="hljs-comment"># X轴刻度字号</span><br>    <span class="hljs-string">&quot;ytick.labelsize&quot;</span>: <span class="hljs-number">14</span>,           <span class="hljs-comment"># Y轴刻度字号</span><br>    <span class="hljs-string">&quot;legend.fontsize&quot;</span>: <span class="hljs-number">14</span>,           <span class="hljs-comment"># 图例字号</span><br>    <span class="hljs-comment"># 刻度线设置</span><br>    <span class="hljs-string">&#x27;xtick.minor.size&#x27;</span>: <span class="hljs-number">0</span>,              <span class="hljs-comment"># 次要刻度长度</span><br>    <span class="hljs-string">&#x27;ytick.minor.size&#x27;</span>: <span class="hljs-number">3</span>,<br>    <span class="hljs-string">&#x27;xtick.major.size&#x27;</span>: <span class="hljs-number">0</span>,              <span class="hljs-comment"># 主刻度长度</span><br>    <span class="hljs-string">&#x27;ytick.major.size&#x27;</span>: <span class="hljs-number">6</span>,<br>    <span class="hljs-string">&#x27;xtick.major.width&#x27;</span>: <span class="hljs-number">1</span>,           <span class="hljs-comment"># 主刻度粗细</span><br>    <span class="hljs-string">&#x27;ytick.major.width&#x27;</span>: <span class="hljs-number">1</span>,<br>    <span class="hljs-string">&#x27;xtick.minor.width&#x27;</span>: <span class="hljs-number">1</span>,           <span class="hljs-comment"># 次刻度粗细</span><br>    <span class="hljs-string">&#x27;ytick.minor.width&#x27;</span>: <span class="hljs-number">1</span>,<br>    <span class="hljs-comment"># 坐标轴与边框设置</span><br>    <span class="hljs-string">&#x27;axes.grid&#x27;</span>: <span class="hljs-literal">False</span>,                 <span class="hljs-comment"># 网格线</span><br>    <span class="hljs-string">&#x27;axes.edgecolor&#x27;</span>: <span class="hljs-string">&#x27;gray&#x27;</span>,          <span class="hljs-comment"># 轴线颜色</span><br>    <span class="hljs-string">&#x27;axes.linewidth&#x27;</span>: <span class="hljs-number">1</span>,              <span class="hljs-comment"># 轴线粗细</span><br>    <span class="hljs-string">&#x27;axes.spines.left&#x27;</span>: <span class="hljs-literal">True</span>,           <span class="hljs-comment"># 显示所有边框</span><br>    <span class="hljs-string">&#x27;axes.spines.right&#x27;</span>: <span class="hljs-literal">True</span>,<br>    <span class="hljs-string">&#x27;axes.spines.top&#x27;</span>: <span class="hljs-literal">True</span>,<br>    <span class="hljs-string">&#x27;axes.spines.bottom&#x27;</span>: <span class="hljs-literal">True</span>,<br>    <span class="hljs-string">&#x27;mathtext.default&#x27;</span> : <span class="hljs-string">&#x27;it&#x27;</span>,          <span class="hljs-comment"># 允许使用数学表达式</span><br>    <span class="hljs-string">&#x27;mathtext.fontset&#x27;</span>: <span class="hljs-string">&#x27;stix&#x27;</span>,      <span class="hljs-comment"># 设置数学公式字体为stix，类似于 Times New Roman</span><br>    <span class="hljs-comment"># 其他设置</span><br>    <span class="hljs-string">&#x27;axes.unicode_minus&#x27;</span>: <span class="hljs-literal">False</span>         <span class="hljs-comment"># 解决负号显示问题</span><br>&#125;)<br><br><span class="hljs-comment"># 设置显著性颜色</span><br>colors = &#123;<br>    <span class="hljs-string">&quot;adjusted P &gt;= 0.05&quot;</span>: <span class="hljs-string">&quot;#99D594&quot;</span>,<br>    <span class="hljs-string">&quot;adjusted P &lt; 0.05&quot;</span>: <span class="hljs-string">&quot;#D53E4F&quot;</span>,<br>&#125;<br><br><span class="hljs-comment"># 设置随机种子和散点的横向抖动</span><br>np.random.seed(<span class="hljs-number">42</span>)<br>plot_df[<span class="hljs-string">&quot;x_jitter&quot;</span>] = plot_df[<span class="hljs-string">&quot;x&quot;</span>] + np.random.uniform(<br>    -<span class="hljs-number">0.30</span>, <span class="hljs-number">0.30</span>, size=<span class="hljs-built_in">len</span>(plot_df)<br>)<br><br><span class="hljs-comment"># 设置组别标签颜色</span><br><span class="hljs-comment"># 设置颜色</span><br>mycol = sns.color_palette(<span class="hljs-string">&quot;Paired&quot;</span>, <span class="hljs-number">12</span>)[:<span class="hljs-number">12</span>:<span class="hljs-number">2</span>]<br></code></pre></td></tr></table></figure>
+
+<h3 id="2-2-添加背景范围"><a href="#2-2-添加背景范围" class="headerlink" title="2.2 添加背景范围"></a>2.2 添加背景范围</h3><p>添加背景矩形有助于明确散点的分组归属，否则位于交界处的散点难以界定属于哪一组。矩形的上下边界分别取每个比较组 <code>log2FoldChange</code>的最小值和最大值，并在上下各留出 0.1 的余量，避免极端点紧贴矩形边缘。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><code class="hljs python">fig, ax = plt.subplots(figsize=(<span class="hljs-number">13</span>, <span class="hljs-number">8</span>))<br><br><span class="hljs-keyword">for</span> i, group <span class="hljs-keyword">in</span> <span class="hljs-built_in">enumerate</span>(comparison_order):<br>    group_df = plot_df[plot_df[<span class="hljs-string">&quot;comparison&quot;</span>] == group]<br>    <span class="hljs-keyword">if</span> group_df.empty:<br>        <span class="hljs-keyword">continue</span><br><br>    y_min = group_df[<span class="hljs-string">&quot;log2FoldChange&quot;</span>].<span class="hljs-built_in">min</span>() - <span class="hljs-number">0.1</span><br>    y_max = group_df[<span class="hljs-string">&quot;log2FoldChange&quot;</span>].<span class="hljs-built_in">max</span>() + <span class="hljs-number">0.1</span><br>    ax.add_patch(<br>        patches.Rectangle(<br>            (i - <span class="hljs-number">0.4</span>, y_min),<br>            <span class="hljs-number">0.8</span>,<br>            y_max - y_min,<br>            linewidth=<span class="hljs-number">0</span>,<br>            facecolor=<span class="hljs-string">&quot;#DCDCDC&quot;</span>,<br>            alpha=<span class="hljs-number">0.6</span>,<br>        )<br>    )<br></code></pre></td></tr></table></figure>
+
+<h3 id="2-3-绘制散点"><a href="#2-3-绘制散点" class="headerlink" title="2.3 绘制散点"></a>2.3 绘制散点</h3><p>与上篇火山图的绘制过程类似，这里仍通过循环分批绘制不同颜色的点，但颜色分类依据已变为显著性，因此筛选时所依据的列也相应更换。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">for</span> label, color <span class="hljs-keyword">in</span> colors.items():<br>    subset = plot_df[plot_df[<span class="hljs-string">&quot;significance&quot;</span>] == label]<br>    ax.scatter(<br>        subset[<span class="hljs-string">&quot;x_jitter&quot;</span>],<br>        subset[<span class="hljs-string">&quot;log2FoldChange&quot;</span>],<br>        c=color,<br>        s=<span class="hljs-number">12</span>,<br>        alpha=<span class="hljs-number">0.55</span>,<br>        label=label,<br>        edgecolors=<span class="hljs-string">&quot;none&quot;</span>,<br>    )<br></code></pre></td></tr></table></figure>
+
+<blockquote>
+<p>散点透明度设为 <code>0.55</code>，以便在点密集区域仍能看出重叠情况。若基因数量特别多，可适当减小 <code>s</code>; 或先绘制未显著点，再绘制显著点，使显著点处于更上层。</p>
+</blockquote>
+<p><img src="/./%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/%E5%A4%9A%E7%BB%84%E7%81%AB%E5%B1%B1%E5%9B%BE1.png" srcset="/img/loading.gif" lazyload alt="多组火山图散点绘制"></p>
+<h3 id="2-4-添加组别标签和坐标轴"><a href="#2-4-添加组别标签和坐标轴" class="headerlink" title="2.4 添加组别标签和坐标轴"></a>2.4 添加组别标签和坐标轴</h3><p>组别标签以彩色矩形绘制在 y&#x3D;0 附近。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><code class="hljs python">ax.set_xticks([])<br><br><span class="hljs-keyword">for</span> i, cluster <span class="hljs-keyword">in</span> <span class="hljs-built_in">enumerate</span>(comparison_order):<br>    <span class="hljs-comment"># 将组别名称中的分隔符替换为更易读的 “vs”</span><br>    cluster = cluster.replace(<span class="hljs-string">&quot;_vs_&quot;</span>, <span class="hljs-string">&quot; vs &quot;</span>);<br>    <span class="hljs-comment"># 绘制组别标签背景</span><br>    rect_center = patches.Rectangle((i-<span class="hljs-number">0.5</span>, -<span class="hljs-number">0.5</span>), <span class="hljs-number">1</span>, <span class="hljs-number">1</span>, <br>                                   linewidth=<span class="hljs-number">1</span>, edgecolor=<span class="hljs-string">&#x27;black&#x27;</span>, <br>                                   facecolor=mycol[i], alpha=<span class="hljs-number">0.8</span>)<br>    ax.add_patch(rect_center)<br>    <br>    <span class="hljs-comment"># 添加组别文本</span><br>    ax.text(i, <span class="hljs-number">0</span>, cluster, ha=<span class="hljs-string">&#x27;center&#x27;</span>, va=<span class="hljs-string">&#x27;center&#x27;</span>, <br>            color=<span class="hljs-string">&#x27;black&#x27;</span>, fontsize=<span class="hljs-number">18</span>, fontweight=<span class="hljs-string">&#x27;bold&#x27;</span>)<br><br>ax.set_xlim(-<span class="hljs-number">0.5</span>, <span class="hljs-built_in">len</span>(comparison_order) - <span class="hljs-number">0.5</span>)<br>ax.yaxis.set_major_locator(ticker.MultipleLocator(<span class="hljs-number">2</span>))<br>ax.yaxis.set_minor_locator(ticker.MultipleLocator(<span class="hljs-number">1</span>))<br>ax.set_ylabel(<span class="hljs-string">r&quot;$\log_&#123;2&#125;\mathrm&#123;FC&#125;$&quot;</span>, fontsize=<span class="hljs-number">16</span>)<br><br>ax.legend(loc=<span class="hljs-string">&quot;upper right&quot;</span>, frameon=<span class="hljs-literal">True</span>)<br><br>plt.tight_layout()<br></code></pre></td></tr></table></figure>
+
+<p><img src="/./%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/%E5%A4%9A%E7%BB%84%E7%81%AB%E5%B1%B1%E5%9B%BE2.png" srcset="/img/loading.gif" lazyload alt="多组火山图组别标签绘制"></p>
+<p>至此，已完成一张可同时比较五个时间点的多组火山图。图中上下方向分别表示对应的实验组相对对照组的上调与下调。</p>
+<h3 id="2-5-标注需要关注的基因"><a href="#2-5-标注需要关注的基因" class="headerlink" title="2.5 标注需要关注的基因"></a>2.5 标注需要关注的基因</h3><p>可根据研究问题在图中指定少量目标基因进行标注，例如标注示例数据中的 <code>SPAC212.11</code>。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br></pre></td><td class="code"><pre><code class="hljs python">target_genes = [<span class="hljs-string">&quot;SPAC212.11&quot;</span>]<br>targets = plot_df[plot_df[<span class="hljs-string">&quot;gene_id&quot;</span>].isin(target_genes)].copy()<br><br><span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> targets.empty:<br>    <span class="hljs-keyword">for</span> _, row <span class="hljs-keyword">in</span> targets.iterrows():<br>        point_color = colors[<span class="hljs-string">&quot;adjusted P &lt; 0.05&quot;</span>] \<br>            <span class="hljs-keyword">if</span> row[<span class="hljs-string">&quot;padj&quot;</span>] &lt; <span class="hljs-number">0.05</span> \<br>            <span class="hljs-keyword">else</span> colors[<span class="hljs-string">&quot;adjusted P &gt;= 0.05&quot;</span>]<br>        ax.scatter(<br>            row[<span class="hljs-string">&quot;x_jitter&quot;</span>],<br>            row[<span class="hljs-string">&quot;log2FoldChange&quot;</span>],<br>            s=<span class="hljs-number">42</span>,<br>            c=point_color,<br>            edgecolors=<span class="hljs-string">&quot;black&quot;</span>,<br>            linewidth=<span class="hljs-number">1.0</span>,<br>            zorder=<span class="hljs-number">4</span>,<br>        )<br><br>    texts = [<br>        ax.text(row[<span class="hljs-string">&quot;x_jitter&quot;</span>], row[<span class="hljs-string">&quot;log2FoldChange&quot;</span>], row[<span class="hljs-string">&quot;gene_id&quot;</span>], fontsize=<span class="hljs-number">10</span>)<br>        <span class="hljs-keyword">for</span> _, row <span class="hljs-keyword">in</span> targets.iterrows()<br>    ]<br>    <span class="hljs-keyword">if</span> adjust_text <span class="hljs-keyword">is</span> <span class="hljs-keyword">not</span> <span class="hljs-literal">None</span>:<br>        adjust_text(texts, ax=ax, arrowprops=&#123;<span class="hljs-string">&quot;arrowstyle&quot;</span>: <span class="hljs-string">&quot;-&quot;</span>, <span class="hljs-string">&quot;lw&quot;</span>: <span class="hljs-number">0.6</span>&#125;)<br></code></pre></td></tr></table></figure>
+
+<p><img src="/./%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/%E5%A4%9A%E7%BB%84%E7%81%AB%E5%B1%B1%E5%9B%BE3.png" srcset="/img/loading.gif" lazyload alt="多组火山图靶基因标注"></p>
+<p>在本例中， <code>SPAC212.11</code> 在 15 分钟相对 0 分钟的 <code>log2FoldChange</code> 约为 1.46，但 <code>padj</code> 约为 0.058，接近显著性阈值，但尚未满足 <code>padj &lt; 0.05</code>。若仅需标注显著的目标基因，可将筛选条件改为：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs python">targets = plot_df[<br>    plot_df[<span class="hljs-string">&quot;gene_id&quot;</span>].isin(target_genes)<br>    &amp; (plot_df[<span class="hljs-string">&quot;padj&quot;</span>] &lt; <span class="hljs-number">0.05</span>)<br>]<br></code></pre></td></tr></table></figure>
+
+<h3 id="2-6-保存图片"><a href="#2-6-保存图片" class="headerlink" title="2.6 保存图片"></a>2.6 保存图片</h3><p>绘图结果可保存为 PNG 和 PDF 格式。通过设置 <code>dpi</code> ，可以调整位图的清晰度。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><code class="hljs python">output_dir = Path(<span class="hljs-string">&quot;result&quot;</span>)<br>output_dir.mkdir(exist_ok=<span class="hljs-literal">True</span>)<br><br>fig.savefig(<br>    output_dir / <span class="hljs-string">&quot;fission_multi_group_volcano.png&quot;</span>,<br>    dpi=<span class="hljs-number">300</span>,<br>    bbox_inches=<span class="hljs-string">&quot;tight&quot;</span>,<br>)<br>fig.savefig(<br>    output_dir / <span class="hljs-string">&quot;fission_multi_group_volcano.pdf&quot;</span>,<br>    bbox_inches=<span class="hljs-string">&quot;tight&quot;</span>,<br>)<br></code></pre></td></tr></table></figure>
+
+<p><strong>注意：</strong> 如果在保存前调用了 <code>plt.show()</code>，某些运行环境可能会关闭当前图形窗口。更稳妥的做法是先调用 <code>fig.savefig()</code>，再根据需要调用 <code>plt.show()</code>。</p>
+<hr>
+<p>本篇将多个比较组整理到同一张图中，完成了从数据检查、组别排序、随机抖动、背景范围到目标基因标注和高清导出的完整流程。多组火山图展示数据概况。</p>
+<p>将代码迁移到自己的项目时，应优先确认并调整列名；颜色、字体、标签位置和输出格式等均可按研究需要调整。后续可基于同一份分类结果，统计各比较组中上调、下调基因的数量，并进一步开展 GO&#x2F;KEGG 富集分析。</p>
+<p>若读者朋友在复现数据或后续分析中遇到 bug，或有更好的整理思路希望分享，亦或发现本教程尚有可优化之处，欢迎发送邮件至 <a href="mailto:&#97;&#x75;&#x72;&#x6f;&#x72;&#97;&#x68;&#x69;&#107;&#101;&#x72;&#64;&#49;&#x36;&#x33;&#x2e;&#99;&#111;&#109;">aurorahiker@163.com</a> 与笔者交流。</p>
+<hr>
+<h2 id="参考与引用"><a href="#参考与引用" class="headerlink" title="参考与引用"></a>参考与引用</h2><div class="footnotes">
+  <ol>
+    <li id="ref-multi-volcano">
+      <p>Asp M, Giacomello S, Larsson L, et al. <strong>A Spatiotemporal Organ-Wide Gene Expression and Cell Atlas of the Developing Human Heart.</strong> <em>Cell</em>. 2019;179(7):1647–1660.e19. doi: <a target="_blank" rel="noopener" href="https://doi.org/10.1016/j.cell.2019.11.025">10.1016/j.cell.2019.11.025</a>. <a href="#ref-multi-volcano-back">↩</a></p>
+    </li>
+  </ol>
+</div>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/RNA-seq%E5%9F%BA%E5%9B%A0%E8%A1%A8%E8%BE%BE%E7%9F%A9%E9%98%B5%E5%88%86%E6%9E%90%E5%AE%9E%E6%88%98/" class="category-chain-item">RNA-seq基因表达矩阵分析实战</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/Python-%E5%85%A5%E9%97%A8/" class="print-no-link">#Python 入门</a>
+      
+        <a href="/tags/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/" class="print-no-link">#转录组数据分析</a>
+      
+        <a href="/tags/%E6%95%B0%E6%8D%AE%E5%8F%AF%E8%A7%86%E5%8C%96/" class="print-no-link">#数据可视化</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>RNA-seq基因表达矩阵分析实战(3)——多组火山图</div>
+      <div>https://aurorahiker.github.io/2026/12/08/RNA-seq基因表达矩阵分析实战-3-——多组火山图/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>AuroraHiker</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026-12-08</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/2026/12/02/RNA-seq%E5%9F%BA%E5%9B%A0%E8%A1%A8%E8%BE%BE%E7%9F%A9%E9%98%B5%E5%88%86%E6%9E%90%E5%AE%9E%E6%88%98-2-%E2%80%94%E2%80%94%E7%81%AB%E5%B1%B1%E5%9B%BE%E4%B8%8E%E6%A8%A1%E5%9D%97%E5%8C%96%E7%BC%96%E7%A8%8B/" title="RNA-seq基因表达矩阵分析实战(2)——火山图与模块化编程">
+                        <span class="hidden-mobile">RNA-seq基因表达矩阵分析实战(2)——火山图与模块化编程</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>
