@@ -37,13 +37,15 @@
 <meta property="og:image" content="https://aurorahiker.github.io/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/GO%E5%88%86%E6%9E%90%E9%80%89%E9%A1%B9.png">
 <meta property="og:image" content="https://aurorahiker.github.io/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/KEGG%E5%88%86%E6%9E%90%E9%80%89%E9%A1%B9.png">
 <meta property="og:image" content="https://aurorahiker.github.io/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/KEGG%E5%88%86%E6%9E%90%E9%80%89%E9%A1%B9.png">
+<meta property="og:image" content="https://aurorahiker.github.io/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/KEGG%E6%B3%A8%E9%87%8A%E7%BB%93%E6%9E%9C%E6%96%87%E4%BB%B6.png">
 <meta property="og:image" content="https://aurorahiker.github.io/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/KEGG%E5%AF%8C%E9%9B%86%E9%A1%B5.png">
 <meta property="og:image" content="https://aurorahiker.github.io/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/GO%E5%AF%8C%E9%9B%86%E9%A1%B5.png">
 <meta property="og:image" content="https://aurorahiker.github.io/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/GO%E5%8A%9F%E8%83%BD%E5%AF%8C%E9%9B%86%E8%81%9A%E7%B1%BB.png">
+<meta property="og:image" content="https://aurorahiker.github.io/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/GO%E5%AF%8C%E9%9B%86%E8%81%9A%E7%B1%BB%E7%BB%93%E6%9E%9C%E6%96%87%E4%BB%B6.png">
 <meta property="og:image" content="https://aurorahiker.github.io/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/DAVIDchart%E7%BB%93%E6%9E%9C.png">
 <meta property="og:image" content="https://aurorahiker.github.io/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/KEGG%E5%AF%8C%E9%9B%86%E5%8F%AF%E8%A7%86%E5%8C%96.png">
-<meta property="article:published_time" content="2026-12-09T05:46:00.000Z">
-<meta property="article:modified_time" content="2026-12-09T07:10:11.704Z">
+<meta property="article:published_time" content="2026-12-09T07:10:00.000Z">
+<meta property="article:modified_time" content="2026-12-09T08:34:16.610Z">
 <meta property="article:author" content="AuroraHiker">
 <meta property="article:tag" content="Python 入门">
 <meta property="article:tag" content="数据可视化">
@@ -338,7 +340,7 @@
     
       <span class="post-meta">
         <i class="iconfont icon-date-fill" aria-hidden="true"></i>
-        <time datetime="2026-12-09 13:46" pubdate>
+        <time datetime="2026-12-09 15:10" pubdate>
           2026年12月9日 下午
         </time>
       </span>
@@ -350,7 +352,7 @@
       <span class="post-meta mr-2">
         <i class="iconfont icon-chart"></i>
         
-          4.5k 字
+          4.9k 字
         
       </span>
     
@@ -361,7 +363,7 @@
         
         
         
-          38 分钟
+          41 分钟
         
       </span>
     
@@ -410,64 +412,108 @@
 <h2 id="1-数据准备与差异基因筛选"><a href="#1-数据准备与差异基因筛选" class="headerlink" title="1. 数据准备与差异基因筛选"></a>1. 数据准备与差异基因筛选</h2><p>示例数据包含五个时间点相对 0 分钟的 DESeq2 差异分析结果。每行对应一个基因在一个比较组中的检验结果，主要列包括基因 ID、比较组、<code>log2FoldChange</code> 和多重检验校正后的 <code>padj</code> 等列。本文使用 <code>15min_vs_0min</code>比较组为例，筛选条件为 <code>padj &lt; 0.05</code> 且 <code>|log2FoldChange| ≥ 1</code>。</p>
 <figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd<br><br>df = pd.read_csv(<span class="hljs-string">&quot;./data/fission_volcano.csv&quot;</span>)<br>comparison = <span class="hljs-string">&quot;15min_vs_0min&quot;</span><br><br><br>result = df.loc[<br>    (df[<span class="hljs-string">&quot;comparison&quot;</span>] == comparison)<br>    &amp; df[<span class="hljs-string">&quot;padj&quot;</span>].notna()<br>    &amp; df[<span class="hljs-string">&quot;log2FoldChange&quot;</span>].notna()<br>].copy()<br>deg = result.loc[<br>    (result[<span class="hljs-string">&quot;padj&quot;</span>] &lt; <span class="hljs-number">0.05</span>)<br>    &amp; (result[<span class="hljs-string">&quot;log2FoldChange&quot;</span>].<span class="hljs-built_in">abs</span>() &gt;= <span class="hljs-number">1</span>)<br>].drop_duplicates(<span class="hljs-string">&quot;gene_id&quot;</span>)<br><br>deg[<span class="hljs-string">&quot;gene_id&quot;</span>].to_csv(<br>    <span class="hljs-string">&quot;./result/fission_15min_DEG.txt&quot;</span>, index=<span class="hljs-literal">False</span>, header=<span class="hljs-literal">False</span><br>)<br><span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;筛选到 <span class="hljs-subst">&#123;<span class="hljs-built_in">len</span>(deg)&#125;</span> 个差异基因&quot;</span>)<br></code></pre></td></tr></table></figure>
 
-<p>受检基因共 7,039 个，按上述阈值筛选后得到 653 个差异基因。本文旨在考察哪些功能在发生变化的基因中集中出现，因此暂不区分上调与下调基因；实际分析中应根据研究目的划分基因集。导出的文本文件为一列基因 ID，每行一个，不含表头。上传前建议打开文件抽查几行，确认没有把其他列混入列表。</p>
+<p>受检基因共 7,039 个，按上述阈值筛选后得到 653 个差异基因。本文旨在考察哪些功能在发生变化的基因中集中出现，因此暂不区分上调与下调基因；实际分析中应根据研究目的划分基因集。导出的文本文件为一列基因 ID，每行一个，不含表头。上传前可以打开文件抽查几行，确认没有把其他列混入列表。</p>
 <hr>
 <h2 id="2-利用-DAVID-进行富集分析"><a href="#2-利用-DAVID-进行富集分析" class="headerlink" title="2. 利用 DAVID 进行富集分析"></a>2. 利用 DAVID 进行富集分析</h2><h3 id="2-1-提交基因列表并开始分析"><a href="#2-1-提交基因列表并开始分析" class="headerlink" title="2.1 提交基因列表并开始分析"></a>2.1 提交基因列表并开始分析</h3><ol>
-<li><p>打开 <a target="_blank" rel="noopener" href="https://davidbioinformatics.nih.gov/">DAVID Bioinformatics Resources</a>，点击 <strong>Start Analysis</strong>。注意：截至博客写作完成，使用 Edge 访问 DAVID 可能出现 Bug，笔者测试发现谷歌浏览器访问无bug，建议各位读者采用谷歌浏览器完成后续网页操作。</p>
-<p> <img src="/./%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/DAVID-start.png" srcset="/img/loading.gif" lazyload alt="DAVID Start Analysis"></p>
+<li><p>打开 <a target="_blank" rel="noopener" href="https://davidbioinformatics.nih.gov/">DAVID Bioinformatics Resources</a>，点击 <strong>Start Analysis</strong><sup><a href="#ref1">[1]</a></sup>]。注意：截至博客写作时，使用 Edge 访问 DAVID 可能存在问题；经笔者测试，使用 Google Chrome（谷歌浏览器）访问未发现异常，建议读者后续网页操作使用 Google Chrome 完成。<br> <img src="/./%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/DAVID-start.png" srcset="/img/loading.gif" lazyload alt="DAVID Start Analysis"></p>
 </li>
-<li><p>打开基因列表上传入口。<br><img src="/./%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/DAVID%E5%9F%BA%E5%9B%A0%E5%88%97%E8%A1%A8%E4%B8%8A%E4%BC%A0%E5%85%A5%E5%8F%A3.png" srcset="/img/loading.gif" lazyload alt="DAVID基因列表上传入口"></p>
+<li><p>打开基因列表上传入口<sup><a href="#ref2">[2]</a></sup>。<br><img src="/./%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/DAVID%E5%9F%BA%E5%9B%A0%E5%88%97%E8%A1%A8%E4%B8%8A%E4%BC%A0%E5%85%A5%E5%8F%A3.png" srcset="/img/loading.gif" lazyload alt="DAVID 基因列表上传入口"></p>
 </li>
-<li><p>在基因列表区域粘贴刚才保存文件中的 基因ID 或如图所示上传刚才保存的文本文件，可以将列表按需命名。<br> <img src="/./%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/DAVID%E5%9F%BA%E5%9B%A0%E5%88%97%E8%A1%A8%E7%B2%98%E8%B4%B4.png" srcset="/img/loading.gif" lazyload alt="DAVID基因列表粘贴"><br> <img src="/./%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/DAVID%E5%9F%BA%E5%9B%A0%E5%88%97%E8%A1%A8%E4%B8%8A%E4%BC%A0.png" srcset="/img/loading.gif" lazyload alt="DAVID基因列表上传"></p>
+<li><p>在基因列表区域粘贴上一步保存文件中的基因 ID，或如图所示上传刚才保存的文本文件；可根据需要为列表命名。<br> <img src="/./%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/DAVID%E5%9F%BA%E5%9B%A0%E5%88%97%E8%A1%A8%E7%B2%98%E8%B4%B4.png" srcset="/img/loading.gif" lazyload alt="DAVID 基因列表粘贴"></p>
+<blockquote>
+<p>DAVID 基因列表粘贴</p>
+</blockquote>
+<p> <img src="/./%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/DAVID%E5%9F%BA%E5%9B%A0%E5%88%97%E8%A1%A8%E4%B8%8A%E4%BC%A0.png" srcset="/img/loading.gif" lazyload alt="DAVID 基因列表上传"></p>
+<blockquote>
+<p>DAVID 基因列表上传</p>
+</blockquote>
 </li>
-<li><p>在<code>Select your taxonomy</code> 选项栏选择物种类型，可以如下图所示，在搜索框中输入物种关键词<em>Schizosaccharomyces pombe</em>检索。<br> <img src="/./%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/DAVID%E6%A3%80%E7%B4%A2%E7%89%A9%E7%A7%8D.png" srcset="/img/loading.gif" lazyload alt="DAVID物种检索"></p>
+<li><p>在<code>Select your taxonomy</code> 选项栏中选择物种类型。如下图所示，可在搜索框中输入物种关键词 <em>Schizosaccharomyces pombe</em> 进行检索。<br> <img src="/./%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/DAVID%E6%A3%80%E7%B4%A2%E7%89%A9%E7%A7%8D.png" srcset="/img/loading.gif" lazyload alt="DAVID物种检索"></p>
 </li>
-<li><p>点击upload list上传基因列表，进入分析。注意，如果物种选择错误，会出现报错提示：<br> <img src="/./%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/DAVID%E7%89%A9%E7%A7%8D%E9%80%89%E6%8B%A9%E9%94%99%E8%AF%AF%E6%8F%90%E7%A4%BA.png" srcset="/img/loading.gif" lazyload alt="DAVID物种选择错误提示"></p>
+<li><p>点击 <code>upload list</code> 上传基因列表，进入分析。注意：若物种选择错误，将出现报错提示：<br> <img src="/./%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/DAVID%E7%89%A9%E7%A7%8D%E9%80%89%E6%8B%A9%E9%94%99%E8%AF%AF%E6%8F%90%E7%A4%BA.png" srcset="/img/loading.gif" lazyload alt="DAVID物种选择错误提示"></p>
 </li>
 </ol>
 <h3 id="2-2-选择富集项目"><a href="#2-2-选择富集项目" class="headerlink" title="2.2 选择富集项目"></a>2.2 选择富集项目</h3><ol>
-<li><p>完成列表上传后，点击 <code>Functional Annotation Tool</code> 进行功能分析。<br> <img src="/./%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/DAVID%E4%B8%8A%E4%BC%A0%E5%88%97%E8%A1%A8%E5%90%8E.png" srcset="/img/loading.gif" lazyload alt="DAVID上传列表后"></p>
+<li><p>完成列表上传后，点击 <code>Functional Annotation Tool</code> 进行功能分析<sup><a href="#ref3">[3]</a></sup>。<br> <img src="/./%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/DAVID%E4%B8%8A%E4%BC%A0%E5%88%97%E8%A1%A8%E5%90%8E.png" srcset="/img/loading.gif" lazyload alt="DAVID上传列表后"></p>
 </li>
-<li><p>功能分析页面如下图所示，进入后自动选择所有默认选项。<code>Clear All</code> 可清除所有已选选项；<code>Cheak Defaults</code> 选择所有默认选项；<code>Functional Annotation Table</code> 基因注释表，返回每个基因的功能注释结果；<code>Functional Annotation Chart</code> 功能富集表，返回用户基因集的功能富集结果；<code>Functional Annotation Clustering</code> 功能注释聚类，将功能相似、冗余或层级相关的注释条目自动归类。<br> <img src="/./%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/%E5%8A%9F%E8%83%BD%E5%88%86%E6%9E%90%E9%A1%B5%E9%9D%A2.png" srcset="/img/loading.gif" lazyload alt="功能分析页面"></p>
+<li><p>功能分析页面如下图所示，进入后自动选择所有默认选项。页面右上角的操作按钮包括：<code>Clear All</code> 清除所有已选选项；<code>Cheak Defaults</code> 选择所有默认选项；<code>Functional Annotation Table</code> 基因注释表，返回每个基因的功能注释结果；<code>Functional Annotation Chart</code> 功能富集表，返回用户基因集的功能富集结果；<code>Functional Annotation Clustering</code> 功能注释聚类，将功能相似、冗余或层级相关的注释条目自动归类。<br> <img src="/./%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/%E5%8A%9F%E8%83%BD%E5%88%86%E6%9E%90%E9%A1%B5%E9%9D%A2.png" srcset="/img/loading.gif" lazyload alt="功能分析页面"></p>
 </li>
-<li><p>点击 <code>Clear All</code> 清除默认选项，分别按照步骤4、5选择，进行GO\KEGG富集分析。</p>
+<li><p>点击 <code>Clear All</code> 清除默认选项，然后分别按照步骤4、5进行选择，以开展 GO&#x2F;KEGG 富集分析。</p>
 </li>
 <li><p>GO 通用分析选项<br> <img src="/./%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/GO%E5%88%86%E6%9E%90%E9%80%89%E9%A1%B9.png" srcset="/img/loading.gif" lazyload alt="GO 通用选项"></p>
 </li>
 <li><p>KEGG 通用分析选项<br> <img src="/./%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/KEGG%E5%88%86%E6%9E%90%E9%80%89%E9%A1%B9.png" srcset="/img/loading.gif" lazyload alt="KEGG 通用选项"></p>
 </li>
 </ol>
-<h3 id="2-3-结果预览与下载"><a href="#2-3-结果预览与下载" class="headerlink" title="2.3 结果预览与下载"></a>2.3 结果预览与下载</h3><p>富集分析仅需保存 <code>Functional Annotation Chart</code> 功能富集的结果即可，为便于各位读者了解该网站的用法、根据自身科研需求获取数据，本文也介绍功能注释和功能注释聚类的结果获取。基于KEGG\GO等不同背景集，功能注释的结果预览页面与格式近似，仅条目存在差异，因此本文仅挑选有代表性的页面展示。所有预览页面的右上角可选数据获取格式，笔者偏好下载<code>.csv</code>格式的结果。</p>
+<h3 id="2-3-结果预览与下载"><a href="#2-3-结果预览与下载" class="headerlink" title="2.3 结果预览与下载"></a>2.3 结果预览与下载</h3><p>富集分析仅需保存 <code>Functional Annotation Chart</code> （功能富集表）的结果即可。为便于读者了解该网站的用法，并根据自身科研需求获取数据，本文也介绍功能注释和功能注释聚类结果的获取方法。基于 KEGG&#x2F;GO 等不同背景集，功能注释结果的预览页面与格式相近，仅条目有所差异，因此本文仅展示有代表性的页面。所有预览页面右上角均可选择数据获取格式，笔者偏好下载 <code>.csv</code> 格式的结果。</p>
 <ol>
-<li><code>Functional Annotation Table</code> 基因注释表结果<br> <img src="/./%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/KEGG%E5%88%86%E6%9E%90%E9%80%89%E9%A1%B9.png" srcset="/img/loading.gif" lazyload alt="KEGG 注释结果预览"></li>
-<li><code>Functional Annotation Chart</code> 功能富集表<br> <img src="/./%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/KEGG%E5%AF%8C%E9%9B%86%E9%A1%B5.png" srcset="/img/loading.gif" lazyload alt="KEGG 富集结果预览"><br> <img src="/./%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/GO%E5%AF%8C%E9%9B%86%E9%A1%B5.png" srcset="/img/loading.gif" lazyload alt="GO 富集结果预览"></li>
-<li><code>Functional Annotation Clustering</code> 功能注释聚类<br> <img src="/./%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/GO%E5%8A%9F%E8%83%BD%E5%AF%8C%E9%9B%86%E8%81%9A%E7%B1%BB.png" srcset="/img/loading.gif" lazyload alt="GO 富集聚类结果预览"></li>
+<li><p><code>Functional Annotation Table</code><br> <img src="/./%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/KEGG%E5%88%86%E6%9E%90%E9%80%89%E9%A1%B9.png" srcset="/img/loading.gif" lazyload alt="KEGG 注释结果预览"></p>
+<blockquote>
+<p>KEGG 注释结果预览页面</p>
+</blockquote>
+<p> <img src="/./%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/KEGG%E6%B3%A8%E9%87%8A%E7%BB%93%E6%9E%9C%E6%96%87%E4%BB%B6.png" srcset="/img/loading.gif" lazyload alt="KEGG注释结果文件"></p>
+<blockquote>
+<p>KEGG注释结果文件：<br>每行对应一个基因与一条功能注释的对应关系；若某个基因有 3 条功能注释，则该基因会出现 3 行。</p>
+</blockquote>
+</li>
+<li><p><code>Functional Annotation Chart</code> 功能富集表<br> <img src="/./%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/KEGG%E5%AF%8C%E9%9B%86%E9%A1%B5.png" srcset="/img/loading.gif" lazyload alt="KEGG 富集结果预览"></p>
+<blockquote>
+<p>KEGG 富集结果预览页面</p>
+</blockquote>
+<p> <img src="/./%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/GO%E5%AF%8C%E9%9B%86%E9%A1%B5.png" srcset="/img/loading.gif" lazyload alt="GO 富集结果预览"></p>
+<blockquote>
+<p>GO 富集结果预览页面</p>
+</blockquote>
+</li>
+<li><p><code>Functional Annotation Clustering</code> 功能注释聚类<br> <img src="/./%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/GO%E5%8A%9F%E8%83%BD%E5%AF%8C%E9%9B%86%E8%81%9A%E7%B1%BB.png" srcset="/img/loading.gif" lazyload alt="GO 富集聚类结果预览"></p>
+<blockquote>
+<p>GO 富集聚类结果预览页面</p>
+</blockquote>
+<p> <img src="/./%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/GO%E5%AF%8C%E9%9B%86%E8%81%9A%E7%B1%BB%E7%BB%93%E6%9E%9C%E6%96%87%E4%BB%B6.png" srcset="/img/loading.gif" lazyload alt="GO富集聚类结果文件"></p>
+<blockquote>
+<p>GO富集聚类结果文件：<br>总体与功能富集表相近，但结果按聚类分组展示，主要增加了聚类编号（Cluster）、聚类富集评分（Cluster Enrichment Score）列</p>
+</blockquote>
+</li>
 </ol>
-<h2 id="3-GO-与-KEGG-结果可视化"><a href="#3-GO-与-KEGG-结果可视化" class="headerlink" title="3. GO 与 KEGG 结果可视化"></a>3. GO 与 KEGG 结果可视化</h2><h3 id="3-1-富集结果解读"><a href="#3-1-富集结果解读" class="headerlink" title="3.1 富集结果解读"></a>3.1 富集结果解读</h3><p>DAVID 的 Functional Annotation Chart 结果以每一个被富集的通路、条目为一行，列包括：</p>
+<h2 id="3-GO-与-KEGG-结果可视化"><a href="#3-GO-与-KEGG-结果可视化" class="headerlink" title="3. GO 与 KEGG 结果可视化"></a>3. GO 与 KEGG 结果可视化</h2><h3 id="3-1-富集结果解读"><a href="#3-1-富集结果解读" class="headerlink" title="3.1 富集结果解读"></a>3.1 富集结果解读</h3><p>DAVID 的 Functional Annotation Chart 结果以每个被富集的通路或条目为一行，主要列包括：</p>
 <ul>
-<li><code>Category</code>、<code>Term</code>：富集类型，条目；</li>
-<li><code>User Ids</code>：富集到的基因名；</li>
-<li><code>Count</code>、<code>List Total</code>：用户基因集中注释到该条目的基因数、背景集中注释到该条目的基因数；</li>
+<li><code>Category</code>、<code>Term</code>：富集类型与条目；</li>
+<li><code>User Ids</code> 或 <code>Genes</code>：命中该条目的基因名或基因 ID；</li>
+<li><code>Count</code>、<code>List Total</code>：用户基因集中命中该条目的基因数、用户基因集中有注释的基因总数；</li>
 <li><code>P-Value</code>：显著性；</li>
-<li><code>Benjamini</code> 、<code>Fisher Exact</code>、<code>FDR</code>、<code>Bonferroni</code>：不同多重检验校正方法获得的padj，任选其一作为统计学显著性标准即可；</li>
-<li><code>Fold Enrichment</code>：列表中该条目的命中比例相对背景比例的富集倍数。</li>
+<li><code>Benjamini</code>、<code>FDR</code>、<code>Bonferroni</code>：不同多重检验校正方法得到的校正 P 值（padj），任选其一作为统计学显著性标准即可；</li>
+<li><code>Fold Enrichment</code>：用户基因列表中该条目的命中比例相对于背景比例的富集倍数。</li>
 </ul>
 <p><img src="/./%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/DAVIDchart%E7%BB%93%E6%9E%9C.png" srcset="/img/loading.gif" lazyload alt="DAVID Functional Annotation Chart 的 KEGG 富集结果"></p>
-<p>筛选条目时应区分原始 P 值和多重检验校正值，并同时查看命中数量、富集倍数及命中基因。仅 P 值或统计学显著性不足以说明生物学重要性。</p>
-<p>示例数据富集结果下载：</p>
+<p>筛选条目时，应区分原始 P 值与多重检验校正值，并综合考察命中基因数、富集倍数及具体命中基因。仅凭 P 值或统计学显著性不足以判断生物学重要性。</p>
 <blockquote>
-<p><a href="/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/KEGG%E5%AF%8C%E9%9B%86%E7%A4%BA%E4%BE%8B.csv">KEGG富集结果</a><br><a href="/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/GO%E5%AF%8C%E9%9B%86%E7%A4%BA%E4%BE%8B.csv">GO富集结果</a></p>
+<p>示例数据的富集结果下载：</p>
+<ol>
+<li><a href="/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/KEGG%E5%AF%8C%E9%9B%86%E7%A4%BA%E4%BE%8B.csv">KEGG富集结果</a></li>
+<li><a href="/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/GO%E5%AF%8C%E9%9B%86%E7%A4%BA%E4%BE%8B.csv">GO富集结果</a></li>
+</ol>
 </blockquote>
-<h3 id="3-2-可视化"><a href="#3-2-可视化" class="headerlink" title="3.2 可视化"></a>3.2 可视化</h3><p>以KEGG富集结果为例，采用富集结果 CSV 的 <code>Category</code>、<code>Term</code>、<code>Fold Enrichment</code>、<code>Count</code>、<code>Benjamini</code> 五列绘制富集气泡图。</p>
+<h3 id="3-2-可视化"><a href="#3-2-可视化" class="headerlink" title="3.2 可视化"></a>3.2 可视化</h3><p>以KEGG富集结果为例，采用富集结果 CSV 的 <code>Category</code>、<code>Term</code>、<code>Fold Enrichment</code>、<code>Count</code>、<code>Benjamini</code> 五列，绘制富集气泡图。</p>
 <figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd<br><span class="hljs-keyword">import</span> seaborn <span class="hljs-keyword">as</span> sns<br><span class="hljs-keyword">import</span> matplotlib.pyplot <span class="hljs-keyword">as</span> plt<br><br><span class="hljs-comment"># ---- 数据读取 ----</span><br>file =  <span class="hljs-string">&quot;./result/KEGG富集示例.csv&quot;</span><br>data = pd.read_csv(file)<br><br><span class="hljs-comment"># ---- 筛选显著富集的列 ----</span><br>plot_data = data.rename(columns=&#123;<br>    <span class="hljs-string">&quot;Fold Enrichment&quot;</span>: <span class="hljs-string">&quot;FoldEnrichment&quot;</span>,<br>    <span class="hljs-string">&quot;Benjamini&quot;</span>: <span class="hljs-string">&quot;AdjustedP&quot;</span>,<br>&#125;).copy()<br><span class="hljs-keyword">for</span> column <span class="hljs-keyword">in</span> [<span class="hljs-string">&quot;FoldEnrichment&quot;</span>, <span class="hljs-string">&quot;Count&quot;</span>, <span class="hljs-string">&quot;AdjustedP&quot;</span>]:<br>    plot_data[column] = pd.to_numeric(plot_data[column], errors=<span class="hljs-string">&quot;coerce&quot;</span>)<br>plot_data = plot_data.dropna(<br>    subset=[<span class="hljs-string">&quot;Category&quot;</span>, <span class="hljs-string">&quot;Term&quot;</span>, <span class="hljs-string">&quot;FoldEnrichment&quot;</span>, <span class="hljs-string">&quot;Count&quot;</span>, <span class="hljs-string">&quot;AdjustedP&quot;</span>]<br>)<br>plot_data = plot_data.loc[<br>    (plot_data[<span class="hljs-string">&quot;AdjustedP&quot;</span>] &lt; <span class="hljs-number">0.05</span>)<br>    &amp; (plot_data[<span class="hljs-string">&quot;FoldEnrichment&quot;</span>] &gt; <span class="hljs-number">0</span>)<br>    &amp; (plot_data[<span class="hljs-string">&quot;Count&quot;</span>] &gt; <span class="hljs-number">0</span>)<br>].copy()<br><br><span class="hljs-comment"># ----- 对绘图数据基于显著性、富集倍数排序 ----</span><br>plot_data = plot_data.sort_values(<br>    [<span class="hljs-string">&quot;AdjustedP&quot;</span>, <span class="hljs-string">&quot;FoldEnrichment&quot;</span>],<br>    ascending=[<span class="hljs-literal">True</span>, <span class="hljs-literal">False</span>],<br>)<br><br>plot_data[<span class="hljs-string">&quot;Label&quot;</span>] = plot_data[<span class="hljs-string">&quot;Category&quot;</span>] + <span class="hljs-string">&quot; | &quot;</span> + plot_data[<span class="hljs-string">&quot;Term&quot;</span>]<br><br><span class="hljs-comment"># ----- 绘图 -----</span><br><br>fig, ax = plt.subplots(figsize=(<span class="hljs-number">11</span>, <span class="hljs-built_in">max</span>(<span class="hljs-number">5</span>, <span class="hljs-number">0.38</span> * <span class="hljs-built_in">len</span>(plot_data))))<br>sns.scatterplot(<br>    data=plot_data,<br>    x=<span class="hljs-string">&quot;FoldEnrichment&quot;</span>,<br>    y=<span class="hljs-string">&quot;Label&quot;</span>,<br>    hue=<span class="hljs-string">&quot;Category&quot;</span>,<br>    size=<span class="hljs-string">&quot;Count&quot;</span>,<br>    sizes=(<span class="hljs-number">40</span>, <span class="hljs-number">260</span>),<br>    alpha=<span class="hljs-number">0.8</span>,<br>    ax=ax,<br>)<br>ax.set_xlabel(<span class="hljs-string">&quot;Fold Enrichment&quot;</span>)<br>ax.set_ylabel(<span class="hljs-string">&quot;&quot;</span>)<br>ax.set_title(<span class="hljs-string">&quot;DAVID KEGG Enrichment&quot;</span>)<br>ax.grid(axis=<span class="hljs-string">&quot;x&quot;</span>, linestyle=<span class="hljs-string">&quot;--&quot;</span>, alpha=<span class="hljs-number">0.35</span>)<br>fig.tight_layout()<br><span class="hljs-comment"># fig.savefig(Path(&quot;result&quot;) / &quot;david_go_kegg_dotplot.png&quot;, dpi=300, bbox_inches=&quot;tight&quot;)</span><br>plt.show()<br></code></pre></td></tr></table></figure>
 
 <p><img src="/./%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/KEGG%E5%AF%8C%E9%9B%86%E5%8F%AF%E8%A7%86%E5%8C%96.png" srcset="/img/loading.gif" lazyload alt="KEGG富集气泡图"></p>
 <hr>
-<p>本篇从 <code>fission_volcano.csv</code> 提取差异基因，介绍 DAVID 列表提交、背景集设定、GO&#x2F;KEGG 结果阅读和简单的气泡图整理，各位读者还可以运用本系列博客此前的绘图教程中介绍的优化方式，尝试对气泡图进行优化调整。下篇博客将给出详细的气泡图美化教程，敬请期待！</p>
-<p>若读者朋友在复现分析或后续解读中遇到 bug，或有更好的整理思路希望分享，亦或发现本教程尚有可优化之处，欢迎发送邮件至 <a href="mailto:&#x61;&#117;&#114;&#x6f;&#x72;&#97;&#x68;&#105;&#x6b;&#x65;&#114;&#64;&#x31;&#x36;&#x33;&#x2e;&#x63;&#111;&#x6d;">aurorahiker@163.com</a> 与笔者交流。</p>
+<p>本篇介绍了使用 DAVID 网站进行富集分析的全流程，包括： <code>fission_volcano.csv</code> 提取差异基因，提交 DAVID 列表、获取 GO&#x2F;KEGG 富集结果、以及简单整理气泡图。各位读者还可参考本系列火山图绘制教程，及此前的绘图教程<a href="/2026/08/07/%E4%BB%8E%E9%9B%B6%E5%BC%80%E5%A7%8B%E5%AD%A6Python%E7%BB%98%E5%9B%BE%EF%BC%9A%E7%94%A8%E9%B8%A2%E5%B0%BE%E8%8A%B1%E6%95%B0%E6%8D%AE%E9%9B%86%E6%8E%8C%E6%8F%A1%E6%9F%B1%E7%8A%B6%E5%9B%BE%E7%BE%8E%E5%8C%96%E5%85%A8%E6%B5%81%E7%A8%8B/" title="从零开始学 Python 绘图：用鸢尾花数据集掌握柱状图美化全流程">从零开始学 Python 绘图：用鸢尾花数据集掌握柱状图美化全流程</a>，尝试对气泡图进行优化调整。下篇博客将给出详细的气泡图美化教程，敬请期待！</p>
+<p>若在复现分析或后续解读中遇到 bug，或有更好的整理思路希望分享，亦或发现本教程尚有可优化之处，欢迎发送邮件至 <a href="mailto:&#97;&#x75;&#114;&#x6f;&#x72;&#97;&#104;&#x69;&#x6b;&#101;&#114;&#x40;&#49;&#54;&#x33;&#x2e;&#x63;&#x6f;&#x6d;">aurorahiker@163.com</a> 与笔者交流。</p>
 <hr>
-<h2 id="参考与引用"><a href="#参考与引用" class="headerlink" title="参考与引用"></a>参考与引用</h2><ol>
-<li>Huang DW, Sherman BT, Lempicki RA. Systematic and integrative analysis of large gene lists using DAVID bioinformatics resources. <em>Nature Protocols</em>. 2009;4:44–57. <a target="_blank" rel="noopener" href="https://doi.org/10.1038/nprot.2008.211">doi:10.1038&#x2F;nprot.2008.211</a></li>
+<h2 id="参考与引用"><a href="#参考与引用" class="headerlink" title="参考与引用"></a>参考与引用</h2><h2 id="references">参考与引用</h2>
+<ol class="reference-list">
+  <li id="ref1">
+    Huang DW, Sherman BT, Lempicki RA. Systematic and integrative analysis of large gene lists using DAVID bioinformatics resources.
+    <em>Nature Protocols</em>. 2009;4:44–57.
+    <a target="_blank" rel="noopener" href="https://doi.org/10.1038/nprot.2008.211">doi:10.1038/nprot.2008.211</a>
+  </li>
+  <li id="ref2">
+    <a target="_blank" rel="noopener" href="https://davidbioinformatics.nih.gov/content.jsp?file=functional_annotation.html">DAVID Functional Annotation Chart 方法说明</a>
+  </li>
+  <li id="ref3">
+    <a target="_blank" rel="noopener" href="https://davidbioinformatics.nih.gov/workspace.html?tool=summary_ws">DAVID 功能注释工作区</a>
+  </li>
 </ol>
 
                 
