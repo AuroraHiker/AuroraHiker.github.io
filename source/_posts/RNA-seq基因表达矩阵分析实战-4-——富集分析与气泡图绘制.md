@@ -113,8 +113,8 @@ DAVID 的 Functional Annotation Chart 结果以每一个被富集的通路、条
 
 示例数据富集结果下载：
 
-1. [KEGG富集结果](./转录组数据分析/KEGG富集示例.csv)
-2. [GO富集结果](./转录组数据分析/GO富集示例.csv)
+> [KEGG富集结果](/转录组数据分析/KEGG富集示例.csv)
+> [GO富集结果](/转录组数据分析/GO富集示例.csv)
 
 ### 3.2 可视化
 
