@@ -18,7 +18,7 @@ date: 2026-12-02 05:41:45
 
 ## 1. 数据介绍与获取
 
-本系列使用 Bioconductor 的 `fission` 数据集，研究对象是裂殖酵母（*Schizosaccharomyces pombe*）<sup id="fnref1"><a href="#fn1">1</a></sup><sup id="fnref2"><a href="#fn2">2</a></sup>。笔者选取了野生型菌株在 0、15、30、60、120 和 180 分钟的样本，每个时间点有 3 个重复。以 0 分钟为参照，用 DESeq2 分别计算后面 5 个时间点相对于起点的表达变化，并在模型中纳入重复编号。
+本系列使用 Bioconductor 的 `fission` 数据集，研究对象是裂殖酵母（*Schizosaccharomyces pombe*）<sup id="fnref1"><a href="#fn1">1</a></sup><sup id="fnref2"><a href="#fn2">2</a></sup>。笔者选取了野生型菌株在氧化应激（1M sorbitol 处理）后， 0、15、30、60、120 和 180 分钟的样本，每个时间点有 3 个重复。以 0 分钟为参照，用 DESeq2 分别计算后面 5 个时间点相对于起点的表达变化，并在模型中纳入重复编号。
 
 为了方便大家直接用 Python 练习，笔者已将这 5 组差异分析结果整理成一份 CSV 示例数据。请将文件保存到下文的 `data` 文件夹。[下载 fission_volcano.csv](/转录组数据分析/fission_volcano.csv)
 
