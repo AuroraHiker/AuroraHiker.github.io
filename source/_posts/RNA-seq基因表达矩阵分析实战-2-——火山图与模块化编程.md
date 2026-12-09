@@ -129,7 +129,7 @@ padj_cutoff = 0.05
 lfc_cutoff = 1
 significant = plot_df["padj"] < padj_cutoff
 
-plot_df["direction"] = "unkown"
+plot_df["direction"] = "unknown"
 plot_df.loc[significant & (plot_df["log2FoldChange"] >= lfc_cutoff), "direction"] = "up"
 plot_df.loc[significant & (plot_df["log2FoldChange"] <= -lfc_cutoff), "direction"] = "down"
 
@@ -217,7 +217,7 @@ plot_df = pd.read_csv(
     Path("result") / f"fission_volcano_{comparison}_classified.csv"
 )
 # 用十六进制色值固定三类点的颜色
-colors = {"up": "#d62728", "down": "#1f77b4", "unkown": "#c7c7c7"}
+colors = {"up": "#d62728", "down": "#1f77b4", "unknown": "#c7c7c7"}
 ```
 
 按 `direction` 分组,逐层绘制绘制火山图：
