@@ -44,6 +44,16 @@ data = pd.read_csv(file)
 data.head()
 ```
 
+运行结果如下：
+
+| Index | Category | Term | Count | List Total | Pop Hits | Pop Total | P-Value | Benjamini | Fold Enrichment | Bonferroni | FDR | Fisher Exact | Full Term | User Ids |
+|---:|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
+| 0 | GOTERM_CC_ALL | plasma membrane | 64 | 418 | 363 | 5006 | 5.460000e-09 | 0.000002 | 2.11 | 0.000002 | 0.000002 | 2.270000e-09 | GO:0005886~plasma membrane | SPBC4F6.09,SPBC1685.13,SPAC17A2.01,SPAC1F12.05... |
+| 1 | GOTERM_MF_ALL | transmembrane transporter activity | 52 | 331 | 304 | 4195 | 6.960000e-08 | 0.000048 | 2.17 | 0.000048 | 0.000048 | 2.850000e-08 | GO:0022857~transmembrane transporter activity | SPBC4F6.09,SPBC725.10,SPAC17A2.01,SPAC1639.02C... |
+| 2 | GOTERM_BP_ALL | transmembrane transport | 54 | 357 | 343 | 4594 | 4.150000e-07 | 0.000675 | 2.03 | 0.000675 | 0.000666 | 1.840000e-07 | GO:0055085~transmembrane transport | SPBC4F6.09,SPBC725.10,SPAC17A2.01,SPAC1639.02C... |
+| 3 | GOTERM_MF_ALL | transporter activity | 53 | 331 | 347 | 4195 | 2.080000e-06 | 0.000721 | 1.94 | 0.001440 | 0.000709 | 9.780000e-07 | GO:0005215~transporter activity | SPBC4F6.09,SPBC725.10,SPAC17A2.01,SPAC1639.02C... |
+| 4 | GOTERM_CC_ALL | cell periphery | 77 | 418 | 547 | 5006 | 2.240000e-06 | 0.000471 | 1.69 | 0.000942 | 0.000469 | 1.240000e-06 | GO:0071944~cell periphery | SPBC4F6.09,SPBC1685.13,SPAC17A2.01,SPAC1F12.05... |
+
 ### 1.2 显著性筛选
 
 这一步不是必须的：如果研究只关注特定通路或生理过程，可以不筛选，直接展示重点条目。但大多数研究中，我们只关心显著富集的条目：
@@ -56,6 +66,16 @@ sign_terms.head()
 ```
 
 > `data['FDR']` 可替换为其他显著性指标：`Benjamini`、`Bonferroni` (多重检验校正 p 值) ，或在数据较少、有实验证据支撑时用未校正的 `P-Value` 作为宽松标准。
+
+运行结果如下：
+
+| Index | Category | Term | Fold Enrichment | Count | P-Value | FDR |
+|---:|---|---|---:|---:|---:|---:|
+| 0 | GOTERM_CC_ALL | plasma membrane | 2.11 | 64 | 5.46e-09 | 2.28e-06 |
+| 1 | GOTERM_MF_ALL | transmembrane transporter activity | 2.17 | 52 | 6.96e-08 | 4.75e-05 |
+| 2 | GOTERM_BP_ALL | transmembrane transport | 2.03 | 54 | 4.15e-07 | 0.000666 |
+| 3 | GOTERM_MF_ALL | transporter activity | 1.94 | 53 | 2.08e-06 | 0.000709 |
+| 4 | GOTERM_CC_ALL | cell periphery | 1.69 | 77 | 2.24e-06 | 0.000469 |
 
 ### 1.3 指定需要展示的条目
 
@@ -91,6 +111,19 @@ plot_terms = plot_terms[plot_terms["Term"].isin(transport_terms)]
 assert not plot_terms.empty, "筛选结果为空：检查 Term 拼写 (注意 BP/MF 后缀差异) "
 print(plot_terms[["Category", "Term", "Count", "FDR"]])
 ```
+
+运行结果如下：
+
+| Index | Category | Term | Count | FDR |
+|---:|---|---|---:|---:|
+| 0 | GOTERM_CC_ALL | plasma membrane | 64 | 0.000002 |
+| 1 | GOTERM_MF_ALL | transmembrane transporter activity | 52 | 0.000048 |
+| 2 | GOTERM_BP_ALL | transmembrane transport | 54 | 0.000666 |
+| 13 | GOTERM_BP_ALL | amino acid transmembrane transport | 13 | 0.054200 |
+| 22 | GOTERM_MF_ALL | amino acid transmembrane transporter activity | 12 | 0.018400 |
+| 36 | GOTERM_BP_ALL | import across plasma membrane | 11 | 0.123000 |
+| 55 | GOTERM_MF_ALL | metal ion transmembrane transporter activity | 11 | 0.158000 |
+| 74 | GOTERM_BP_ALL | metal ion transport | 13 | 0.175000 |
 
 ---
 
