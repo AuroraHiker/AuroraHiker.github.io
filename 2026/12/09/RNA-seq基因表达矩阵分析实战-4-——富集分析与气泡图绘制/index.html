@@ -45,7 +45,7 @@
 <meta property="og:image" content="https://aurorahiker.github.io/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/DAVIDchart%E7%BB%93%E6%9E%9C.png">
 <meta property="og:image" content="https://aurorahiker.github.io/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/KEGG%E5%AF%8C%E9%9B%86%E5%8F%AF%E8%A7%86%E5%8C%96.png">
 <meta property="article:published_time" content="2026-12-09T07:10:00.000Z">
-<meta property="article:modified_time" content="2026-12-09T08:34:16.610Z">
+<meta property="article:modified_time" content="2026-12-21T16:59:31.617Z">
 <meta property="article:author" content="AuroraHiker">
 <meta property="article:tag" content="Python 入门">
 <meta property="article:tag" content="数据可视化">
@@ -415,7 +415,7 @@
 <p>受检基因共 7,039 个，按上述阈值筛选后得到 653 个差异基因。本文旨在考察哪些功能在发生变化的基因中集中出现，因此暂不区分上调与下调基因；实际分析中应根据研究目的划分基因集。导出的文本文件为一列基因 ID，每行一个，不含表头。上传前可以打开文件抽查几行，确认没有把其他列混入列表。</p>
 <hr>
 <h2 id="2-利用-DAVID-进行富集分析"><a href="#2-利用-DAVID-进行富集分析" class="headerlink" title="2. 利用 DAVID 进行富集分析"></a>2. 利用 DAVID 进行富集分析</h2><h3 id="2-1-提交基因列表并开始分析"><a href="#2-1-提交基因列表并开始分析" class="headerlink" title="2.1 提交基因列表并开始分析"></a>2.1 提交基因列表并开始分析</h3><ol>
-<li><p>打开 <a target="_blank" rel="noopener" href="https://davidbioinformatics.nih.gov/">DAVID Bioinformatics Resources</a>，点击 <strong>Start Analysis</strong><sup><a href="#ref1">[1]</a></sup>]。注意：截至博客写作时，使用 Edge 访问 DAVID 可能存在问题；经笔者测试，使用 Google Chrome（谷歌浏览器）访问未发现异常，建议读者后续网页操作使用 Google Chrome 完成。<br> <img src="/./%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/DAVID-start.png" srcset="/img/loading.gif" lazyload alt="DAVID Start Analysis"></p>
+<li><p>打开 <a target="_blank" rel="noopener" href="https://davidbioinformatics.nih.gov/">DAVID Bioinformatics Resources</a>，点击 <strong>Start Analysis</strong><sup><a href="#ref1">[1]</a></sup>。注意：截至博客写作时，使用 Edge 访问 DAVID 可能存在问题；经笔者测试，使用 Google Chrome（谷歌浏览器）访问未发现异常，建议读者后续网页操作使用 Google Chrome 完成。<br> <img src="/./%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/DAVID-start.png" srcset="/img/loading.gif" lazyload alt="DAVID Start Analysis"></p>
 </li>
 <li><p>打开基因列表上传入口<sup><a href="#ref2">[2]</a></sup>。<br><img src="/./%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/DAVID%E5%9F%BA%E5%9B%A0%E5%88%97%E8%A1%A8%E4%B8%8A%E4%BC%A0%E5%85%A5%E5%8F%A3.png" srcset="/img/loading.gif" lazyload alt="DAVID 基因列表上传入口"></p>
 </li>
@@ -499,10 +499,9 @@
 <p><img src="/./%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/KEGG%E5%AF%8C%E9%9B%86%E5%8F%AF%E8%A7%86%E5%8C%96.png" srcset="/img/loading.gif" lazyload alt="KEGG富集气泡图"></p>
 <hr>
 <p>本篇介绍了使用 DAVID 网站进行富集分析的全流程，包括： <code>fission_volcano.csv</code> 提取差异基因，提交 DAVID 列表、获取 GO&#x2F;KEGG 富集结果、以及简单整理气泡图。各位读者还可参考本系列火山图绘制教程，及此前的绘图教程<a href="/2026/08/07/%E4%BB%8E%E9%9B%B6%E5%BC%80%E5%A7%8B%E5%AD%A6Python%E7%BB%98%E5%9B%BE%EF%BC%9A%E7%94%A8%E9%B8%A2%E5%B0%BE%E8%8A%B1%E6%95%B0%E6%8D%AE%E9%9B%86%E6%8E%8C%E6%8F%A1%E6%9F%B1%E7%8A%B6%E5%9B%BE%E7%BE%8E%E5%8C%96%E5%85%A8%E6%B5%81%E7%A8%8B/" title="从零开始学 Python 绘图：用鸢尾花数据集掌握柱状图美化全流程">从零开始学 Python 绘图：用鸢尾花数据集掌握柱状图美化全流程</a>，尝试对气泡图进行优化调整。下篇博客将给出详细的气泡图美化教程，敬请期待！</p>
-<p>若在复现分析或后续解读中遇到 bug，或有更好的整理思路希望分享，亦或发现本教程尚有可优化之处，欢迎发送邮件至 <a href="mailto:&#x61;&#x75;&#x72;&#111;&#x72;&#x61;&#104;&#105;&#x6b;&#101;&#x72;&#64;&#x31;&#x36;&#x33;&#46;&#x63;&#111;&#x6d;">aurorahiker@163.com</a> 与笔者交流。</p>
+<p>若在复现分析或后续解读中遇到 bug，或有更好的整理思路希望分享，亦或发现本教程尚有可优化之处，欢迎发送邮件至 <a href="mailto:&#97;&#x75;&#x72;&#x6f;&#x72;&#x61;&#x68;&#x69;&#x6b;&#101;&#x72;&#64;&#x31;&#x36;&#51;&#x2e;&#x63;&#111;&#x6d;">aurorahiker@163.com</a> 与笔者交流。</p>
 <hr>
-<h2 id="参考与引用"><a href="#参考与引用" class="headerlink" title="参考与引用"></a>参考与引用</h2><h2 id="references">参考与引用</h2>
-<ol class="reference-list">
+<h2 id="参考与引用"><a href="#参考与引用" class="headerlink" title="参考与引用"></a>参考与引用</h2><ol class="reference-list">
   <li id="ref1">
     Huang DW, Sherman BT, Lempicki RA. Systematic and integrative analysis of large gene lists using DAVID bioinformatics resources.
     <em>Nature Protocols</em>. 2009;4:44–57.
@@ -608,6 +607,12 @@
                 <div class="post-prevnext my-3">
                   <article class="post-prev col-6">
                     
+                    
+                      <a href="/2026/12/22/RNA-seq%E5%9F%BA%E5%9B%A0%E8%A1%A8%E8%BE%BE%E7%9F%A9%E9%98%B5%E5%88%86%E6%9E%90%E5%AE%9E%E6%88%98-5-%E2%80%94%E2%80%94GO%E4%B8%8EKEGG%E5%AF%8C%E9%9B%86%E6%B0%94%E6%B3%A1%E5%9B%BE%E7%9A%84%E7%BE%8E%E5%8C%96%E4%B8%8E%E5%B0%81%E8%A3%85/" title="RNA-seq基因表达矩阵分析实战(5)——GO与KEGG富集气泡图的美化与封装">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">RNA-seq基因表达矩阵分析实战(5)——GO与KEGG富集气泡图的美化与封装</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
                     
                   </article>
                   <article class="post-next col-6">

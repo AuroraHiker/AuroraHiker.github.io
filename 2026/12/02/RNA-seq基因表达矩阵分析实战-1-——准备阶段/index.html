@@ -27,7 +27,7 @@
 <meta property="og:description" content="本系列教程面向已经具备 Python 和 Pandas 基础的读者。我们将以转录组数据为例，介绍如何整理差异表达矩阵、可视化差异表达结果、进行 DAVID GO&#x2F;KEGG 富集分析，以及展示 KEGG 通路图。掌握这些方法后，只需根据数据格式和研究目的微调代码，即可复用于芯片、蛋白质组等数据的分析。 对于编程基础较为薄弱的读者，建议先学习 Python 入门系列，尤其是 Python 入">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2026-12-01T21:41:45.000Z">
-<meta property="article:modified_time" content="2026-12-09T07:48:50.683Z">
+<meta property="article:modified_time" content="2026-12-20T00:55:27.526Z">
 <meta property="article:author" content="AuroraHiker">
 <meta property="article:tag" content="Python 入门">
 <meta property="article:tag" content="转录组数据分析">
@@ -332,7 +332,7 @@
       <span class="post-meta mr-2">
         <i class="iconfont icon-chart"></i>
         
-          1.9k 字
+          2.2k 字
         
       </span>
     
@@ -343,7 +343,7 @@
         
         
         
-          16 分钟
+          19 分钟
         
       </span>
     
@@ -390,7 +390,7 @@
                 <p>本系列教程面向已经具备 Python 和 Pandas 基础的读者。我们将以转录组数据为例，介绍如何整理差异表达矩阵、可视化差异表达结果、进行 DAVID GO&#x2F;KEGG 富集分析，以及展示 KEGG 通路图。掌握这些方法后，只需根据数据格式和研究目的微调代码，即可复用于芯片、蛋白质组等数据的分析。</p>
 <p><strong>对于编程基础较为薄弱的读者，建议先学习 Python 入门系列，尤其是 <a href="/2026/08/11/Python-%E5%85%A5%E9%97%A8%EF%BC%9A%E9%9B%B6%E5%9F%BA%E7%A1%80%E7%BC%96%E7%A8%8B%E9%80%9F%E9%80%9A%E6%8C%87%E5%8D%97/" title="Python 入门：零基础编程速通指南">Python 入门：零基础编程速通指南</a> 和 <a href="/2026/07/17/Pandas-%E7%AE%80%E6%98%8E%E6%95%99%E7%A8%8B/" title="Pandas 简明教程">Pandas 简明教程</a>，再开始本系列教程。</strong></p>
 <hr>
-<h2 id="1-数据介绍与获取"><a href="#1-数据介绍与获取" class="headerlink" title="1. 数据介绍与获取"></a>1. 数据介绍与获取</h2><p>本系列使用 Bioconductor 的 <code>fission</code> 数据集，研究对象是裂殖酵母（<em>Schizosaccharomyces pombe</em>）<sup id="fnref1"><a href="#fn1">1</a></sup><sup id="fnref2"><a href="#fn2">2</a></sup>。笔者选取了野生型菌株在氧化应激（1M sorbitol 处理）后， 0、15、30、60、120 和 180 分钟的样本，每个时间点有 3 个重复。以 0 分钟为参照，用 DESeq2 分别计算后面 5 个时间点相对于起点的表达变化，并在模型中纳入重复编号。</p>
+<h2 id="1-数据介绍与获取"><a href="#1-数据介绍与获取" class="headerlink" title="1. 数据介绍与获取"></a>1. 数据介绍与获取</h2><p>本系列使用 Bioconductor 的 <code>fission</code> 数据集，研究对象是裂殖酵母（<em>Schizosaccharomyces pombe</em>）<sup id="fnref1"><a href="#fn1">1</a></sup><sup id="fnref2"><a href="#fn2">2</a></sup>。笔者选取了野生型菌株在高渗应激（1M sorbitol 处理）后， 0、15、30、60、120 和 180 分钟的样本，每个时间点有 3 个重复。以 0 分钟为参照，用 DESeq2 分别计算后面 5 个时间点相对于起点的表达变化，并在模型中纳入重复编号。</p>
 <p>为了方便大家直接用 Python 练习，笔者已将这 5 组差异分析结果整理成一份 CSV 示例数据。请将文件保存到下文的 <code>data</code> 文件夹。<a href="/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/fission_volcano.csv">下载 fission_volcano.csv</a></p>
 <p>示例数据中，<strong>每一行记录一个基因在一次比较中的结果</strong>，每列的含义如下所示。同一个基因会出现 5 次，按 <code>comparison</code> 可取出同一比较组数据，每组数据能绘制一张火山图。</p>
 <table>
@@ -442,12 +442,14 @@
 
 <h3 id="2-2-工作区准备"><a href="#2-2-工作区准备" class="headerlink" title="2.2 工作区准备"></a>2.2 工作区准备</h3><p>建议按如下结构创建并划分工作目录，分别存放数据、代码和结果：</p>
 <figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs text">- RNA-seq<br>  - code # 分析脚本<br>  - result # 绘图数据、结果图<br>  - data # 原始、过程数据<br>    - fission_volcano.csv # 示例数据<br></code></pre></td></tr></table></figure>
+
 <blockquote>
 <p>其中，<code>code</code> 用于存放分析脚本，<code>result</code> 用于存放绘图数据和结果图，<code>data</code> 用于存放示例表达矩阵及分析过程中生成的数据文件。</p>
 </blockquote>
+<h3 id="2-3-绘图提示"><a href="#2-3-绘图提示" class="headerlink" title="2.3 绘图提示"></a>2.3 绘图提示</h3><p><strong>本系列博客为了充分展示美化效果，会把绘图与美化代码分步展示。</strong> 使用 <strong>Jupyter</strong> 的读者请注意：<strong>运行时请将同一张画布的绘图与美化代码放在同一个单元格中。</strong> 新建画布的命令是：<code>fig, ax = plt.subplots(figsize=(9, 4))</code>；如果美化代码中不含这条命令，就应将其与此前的绘图代码合并到同一单元格。这是因为 inline 后端会在每个单元格运行结束后自动渲染并关闭当前图像——下一个单元格里的 ax 指向被关闭的画布，美化代码失去了作用对象，最终只会输出一张空白图。<strong>直接运行 .py 脚本不存在这个问题</strong>，这是 Jupyter 的特性。</p>
 <hr>
 <p>至此，本系列教程的环境准备和示例数据介绍就完成了。请先下载示例数据并做初步了解，为后续学习做好准备。</p>
-<p>如果各位读者朋友在复现数据或后续分析中遇到卡点，或有更好的整理思路想分享，亦或发现教程有待优化之处，都非常欢迎发邮件至 <strong><a href="mailto:&#x61;&#x75;&#114;&#111;&#x72;&#x61;&#104;&#x69;&#107;&#101;&#114;&#64;&#49;&#x36;&#x33;&#46;&#x63;&#x6f;&#109;">aurorahiker@163.com</a></strong> 与笔者交流。下一篇将正式进入火山图的绘制，敬请期待！</p>
+<p>如果各位读者朋友在复现数据或后续分析中遇到卡点，或有更好的整理思路想分享，亦或发现教程有待优化之处，都非常欢迎发邮件至 <strong><a href="mailto:&#x61;&#117;&#114;&#111;&#114;&#x61;&#x68;&#x69;&#107;&#101;&#x72;&#64;&#49;&#x36;&#51;&#x2e;&#99;&#x6f;&#109;">aurorahiker@163.com</a></strong> 与笔者交流。下一篇将正式进入火山图的绘制，敬请期待！</p>
 <hr>
 <h2 id="参考与引用"><a href="#参考与引用" class="headerlink" title="参考与引用"></a>参考与引用</h2><section class="footnotes" role="doc-endnotes">
   <ol>

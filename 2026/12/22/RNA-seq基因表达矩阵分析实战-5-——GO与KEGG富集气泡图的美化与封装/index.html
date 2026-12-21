@@ -1,0 +1,981 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/image/%E9%BB%91%E6%B4%9E.png">
+  <link rel="icon" href="/image/%E9%BB%91%E6%B4%9E.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="AuroraHiker">
+  <meta name="keywords" content="技术,博客,编程,生信">
+  
+    <meta name="description" content="上一篇博客使用 DAVID 完成了富集分析，并绘制了简单气泡图。作为报告或论文用图，它还有几处不足：  图例： 气泡大小图例的刻度取值零散，且图例可能遮挡气泡； 无显著性标识： 无法区分边缘显著与高度显著的条目； 分类混排： BP、MF、CC 三个分类混排，长条目名称难以阅读。 重点不突出： 显著条目过多时图形拥挤，且按显著性排序靠前的条目未必是研究的重点。  本篇以上一篇博客 RNA-seq基因">
+<meta property="og:type" content="article">
+<meta property="og:title" content="RNA-seq基因表达矩阵分析实战(5)——GO与KEGG富集气泡图的美化与封装">
+<meta property="og:url" content="https://aurorahiker.github.io/2026/12/22/RNA-seq%E5%9F%BA%E5%9B%A0%E8%A1%A8%E8%BE%BE%E7%9F%A9%E9%98%B5%E5%88%86%E6%9E%90%E5%AE%9E%E6%88%98-5-%E2%80%94%E2%80%94GO%E4%B8%8EKEGG%E5%AF%8C%E9%9B%86%E6%B0%94%E6%B3%A1%E5%9B%BE%E7%9A%84%E7%BE%8E%E5%8C%96%E4%B8%8E%E5%B0%81%E8%A3%85/index.html">
+<meta property="og:site_name" content="AuroraHiker’s Code Trail">
+<meta property="og:description" content="上一篇博客使用 DAVID 完成了富集分析，并绘制了简单气泡图。作为报告或论文用图，它还有几处不足：  图例： 气泡大小图例的刻度取值零散，且图例可能遮挡气泡； 无显著性标识： 无法区分边缘显著与高度显著的条目； 分类混排： BP、MF、CC 三个分类混排，长条目名称难以阅读。 重点不突出： 显著条目过多时图形拥挤，且按显著性排序靠前的条目未必是研究的重点。  本篇以上一篇博客 RNA-seq基因">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://aurorahiker.github.io/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/GO%E5%AF%8C%E9%9B%86%E6%B0%94%E6%B3%A1%E5%9B%BE1.png">
+<meta property="og:image" content="https://aurorahiker.github.io/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/GO%E5%AF%8C%E9%9B%86%E6%B0%94%E6%B3%A1%E5%9B%BE2.png">
+<meta property="og:image" content="https://aurorahiker.github.io/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/GO%E5%AF%8C%E9%9B%86%E6%B0%94%E6%B3%A1%E5%9B%BE3.png">
+<meta property="og:image" content="https://aurorahiker.github.io/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/GO%E5%AF%8C%E9%9B%86%E6%B0%94%E6%B3%A1%E5%9B%BE4.png">
+<meta property="og:image" content="https://aurorahiker.github.io/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/GO%E5%AF%8C%E9%9B%86%E6%B0%94%E6%B3%A1%E5%9B%BE5.png">
+<meta property="article:published_time" content="2026-12-21T17:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-21T17:48:23.644Z">
+<meta property="article:author" content="AuroraHiker">
+<meta property="article:tag" content="Python 入门">
+<meta property="article:tag" content="数据可视化">
+<meta property="article:tag" content="转录组数据分析">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://aurorahiker.github.io/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/GO%E5%AF%8C%E9%9B%86%E6%B0%94%E6%B3%A1%E5%9B%BE1.png">
+  
+  
+  
+  <title>RNA-seq基因表达矩阵分析实战(5)——GO与KEGG富集气泡图的美化与封装 - AuroraHiker’s Code Trail</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"aurorahiker.github.io","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>AuroraHiker’s Code Trail</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>首页</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>归档</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>分类</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>标签</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>关于</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>搜索</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="开灯"
+               data-label-dark="关灯">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">关灯</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="RNA-seq基因表达矩阵分析实战(5)——GO与KEGG富集气泡图的美化与封装"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-author" aria-hidden="true"></i>
+        AuroraHiker
+      </span>
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-22 01:00" pubdate>
+          2026年12月22日 凌晨
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          20k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          164 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">RNA-seq基因表达矩阵分析实战(5)——GO与KEGG富集气泡图的美化与封装</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>上一篇博客使用 DAVID 完成了富集分析，并绘制了简单气泡图。作为报告或论文用图，它还有几处不足：</p>
+<ul>
+<li><strong>图例：</strong> 气泡大小图例的刻度取值零散，且图例可能遮挡气泡；</li>
+<li><strong>无显著性标识：</strong> 无法区分边缘显著与高度显著的条目；</li>
+<li><strong>分类混排：</strong> BP、MF、CC 三个分类混排，长条目名称难以阅读。</li>
+<li><strong>重点不突出：</strong> 显著条目过多时图形拥挤，且按显著性排序靠前的条目未必是研究的重点。</li>
+</ul>
+<p>本篇以上一篇博客 <a href="/2026/12/09/RNA-seq%E5%9F%BA%E5%9B%A0%E8%A1%A8%E8%BE%BE%E7%9F%A9%E9%98%B5%E5%88%86%E6%9E%90%E5%AE%9E%E6%88%98-4-%E2%80%94%E2%80%94%E5%AF%8C%E9%9B%86%E5%88%86%E6%9E%90%E4%B8%8E%E6%B0%94%E6%B3%A1%E5%9B%BE%E7%BB%98%E5%88%B6/" title="RNA-seq基因表达矩阵分析实战(4)——富集分析与气泡图绘制">RNA-seq基因表达矩阵分析实战(4)——富集分析与气泡图绘制</a> 末尾的 GO&#x2F;KEGG 富集结果为数据基础，从简单气泡图出发，逐步绘制适合报告和论文使用的富集气泡图：用气泡颜色映射 FDR，在图上直接展示显著性；将气泡大小图例的刻度调整为 5 或 10 的倍数；将 BP、MF、CC、KEGG 等分类分面展示、各自独立成区；当显著条目过多时，结合研究背景人工指定需展示的条目 (完整结果保留在附表中)。</p>
+<hr>
+<h2 id="1-数据准备"><a href="#1-数据准备" class="headerlink" title="1. 数据准备"></a>1. 数据准备</h2><h3 id="1-1-导入模块和数据"><a href="#1-1-导入模块和数据" class="headerlink" title="1.1 导入模块和数据"></a>1.1 导入模块和数据</h3><blockquote>
+<p>示例富集结果下载：</p>
+<ol>
+<li><a href="/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/KEGG%E5%AF%8C%E9%9B%86%E7%A4%BA%E4%BE%8B.csv">KEGG富集结果</a></li>
+<li><a href="/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/GO%E5%AF%8C%E9%9B%86%E7%A4%BA%E4%BE%8B.csv">GO富集结果</a></li>
+</ol>
+</blockquote>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd<br><span class="hljs-keyword">import</span> seaborn <span class="hljs-keyword">as</span> sns<br><span class="hljs-keyword">import</span> matplotlib.pyplot <span class="hljs-keyword">as</span> plt<br><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np<br><span class="hljs-keyword">from</span> matplotlib.gridspec <span class="hljs-keyword">import</span> GridSpec, GridSpecFromSubplotSpec;<br><br><span class="hljs-comment"># ---- 数据读取 ----</span><br>file =  <span class="hljs-string">&quot;./result/GO富集示例.csv&quot;</span><br>data = pd.read_csv(file)<br>data.head()<br></code></pre></td></tr></table></figure>
+
+<h3 id="1-2-显著性筛选"><a href="#1-2-显著性筛选" class="headerlink" title="1.2 显著性筛选"></a>1.2 显著性筛选</h3><p>这一步不是必须的：如果研究只关注特定通路或生理过程，可以不筛选，直接展示重点条目。但大多数研究中，我们只关心显著富集的条目：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs python">sign_terms = data[data[<span class="hljs-string">&#x27;FDR&#x27;</span>] &lt;= <span class="hljs-number">0.05</span>].copy()<br><span class="hljs-comment"># 仅保留绘图需要的列</span><br>sign_terms = sign_terms[[<span class="hljs-string">&#x27;Category&#x27;</span>, <span class="hljs-string">&#x27;Term&#x27;</span>, <span class="hljs-string">&#x27;Fold Enrichment&#x27;</span>, <span class="hljs-string">&#x27;Count&#x27;</span>, <span class="hljs-string">&#x27;P-Value&#x27;</span>, <span class="hljs-string">&#x27;FDR&#x27;</span>]]<br>sign_terms.head()<br></code></pre></td></tr></table></figure>
+
+<blockquote>
+<p><code>data[&#39;FDR&#39;]</code> 可替换为其他显著性指标：<code>Benjamini</code>、<code>Bonferroni</code> (多重检验校正 p 值) ，或在数据较少、有实验证据支撑时用未校正的 <code>P-Value</code> 作为宽松标准。</p>
+</blockquote>
+<h3 id="1-3-指定需要展示的条目"><a href="#1-3-指定需要展示的条目" class="headerlink" title="1.3 指定需要展示的条目"></a>1.3 指定需要展示的条目</h3><p>富集结果可能包含几十到几百个条目，全部绘制会导致图形拥挤，也会模糊课题的研究重点。做法是通读每个分类下的显著条目，手动指定与研究对象相关性高的条目。上节的阈值筛选和本节的人工挑选是两种策略：前者服务于统计显著性，后者服务于研究叙事，允许纳入 FDR 略高于阈值的边缘条目。因此本节的筛选仍从完整结果 data 开始。</p>
+<p>示例数据来自裂殖酵母高渗应激时间 course 研究<sup><a href="#ref1">[1]</a></sup>：野生型菌株经 1 M sorbitol 处理，取 0、15、30、60、120、180 分钟样本，此处比较应激后 15 分钟与 0 分钟对照。原论文报告渗透压应激早期下调基因富集于跨膜转运，因此我们重点关注膜转运相关条目：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br></pre></td><td class="code"><pre><code class="hljs python">plot_terms = data.copy()<br>plot_terms[<span class="hljs-string">&quot;Term&quot;</span>] = plot_terms[<span class="hljs-string">&quot;Term&quot;</span>].<span class="hljs-built_in">str</span>.strip()  <span class="hljs-comment"># 防 DAVID 导出表里的首尾空格</span><br><br><span class="hljs-comment"># 膜转运主题：</span><br><span class="hljs-comment"># 已去掉冗余条目：amino acid transport 与 amino acid transmembrane transport</span><br><span class="hljs-comment"># 基因集完全相同；transporter activity 与 transmembrane transporter activity</span><br><span class="hljs-comment"># Jaccard 0.98，各保留信息量更大的一条</span><br><br>transport_terms = [<br>    <span class="hljs-comment"># BP：生物学过程</span><br>    <span class="hljs-string">&quot;transmembrane transport&quot;</span>, <br>    <span class="hljs-string">&quot;amino acid transmembrane transport&quot;</span>,<br>    <span class="hljs-string">&quot;import across plasma membrane&quot;</span>,<br>    <span class="hljs-string">&quot;metal ion transport&quot;</span>,<br>    <span class="hljs-comment"># MF：分子功能</span><br>    <span class="hljs-string">&quot;transmembrane transporter activity&quot;</span>,<br>    <span class="hljs-string">&quot;amino acid transmembrane transporter activity&quot;</span>,<br>    <span class="hljs-string">&quot;metal ion transmembrane transporter activity&quot;</span>, <br>    <span class="hljs-comment"># CC：细胞组分</span><br>    <span class="hljs-string">&quot;plasma membrane&quot;</span>,<br>]<br>plot_terms = plot_terms[plot_terms[<span class="hljs-string">&quot;Term&quot;</span>].isin(transport_terms)]<br><br><span class="hljs-comment"># 清单写错时立刻报错</span><br><span class="hljs-keyword">assert</span> <span class="hljs-keyword">not</span> plot_terms.empty, <span class="hljs-string">&quot;筛选结果为空：检查 Term 拼写 (注意 BP/MF 后缀差异) &quot;</span><br><span class="hljs-built_in">print</span>(plot_terms[[<span class="hljs-string">&quot;Category&quot;</span>, <span class="hljs-string">&quot;Term&quot;</span>, <span class="hljs-string">&quot;Count&quot;</span>, <span class="hljs-string">&quot;FDR&quot;</span>]])<br></code></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="2-绘图"><a href="#2-绘图" class="headerlink" title="2. 绘图"></a>2. 绘图</h2><h3 id="2-0-绘图主题设置"><a href="#2-0-绘图主题设置" class="headerlink" title="2.0 绘图主题设置"></a>2.0 绘图主题设置</h3><p>依然沿用本系列前几篇博客的绘图主题设置:</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-comment"># 设置绘图风格</span><br>plt.rcParams.update(&#123;<br>    <span class="hljs-string">&#x27;font.family&#x27;</span>: <span class="hljs-string">&#x27;Times New Roman&#x27;</span>,   <span class="hljs-comment"># 字体设置</span><br>    <span class="hljs-string">&#x27;font.weight&#x27;</span>: <span class="hljs-string">&#x27;bold&#x27;</span>,<br>    <span class="hljs-string">&#x27;axes.labelweight&#x27;</span>: <span class="hljs-string">&#x27;bold&#x27;</span>,<br>    <span class="hljs-string">&#x27;axes.titleweight&#x27;</span>: <span class="hljs-string">&#x27;bold&#x27;</span>,<br>    <span class="hljs-string">&quot;font.size&quot;</span>: <span class="hljs-number">16</span>,                 <span class="hljs-comment"># 基础字号</span><br>    <span class="hljs-string">&quot;axes.labelsize&quot;</span>: <span class="hljs-number">16</span>,            <span class="hljs-comment"># 轴标签字号</span><br>    <span class="hljs-string">&quot;xtick.labelsize&quot;</span>: <span class="hljs-number">14</span>,           <span class="hljs-comment"># X轴刻度字号</span><br>    <span class="hljs-string">&quot;ytick.labelsize&quot;</span>: <span class="hljs-number">14</span>,           <span class="hljs-comment"># Y轴刻度字号</span><br>    <span class="hljs-string">&quot;legend.fontsize&quot;</span>: <span class="hljs-number">14</span>,           <span class="hljs-comment"># 图例字号</span><br>    <span class="hljs-comment"># 刻度线设置</span><br>    <span class="hljs-string">&#x27;xtick.minor.size&#x27;</span>: <span class="hljs-number">3</span>,              <span class="hljs-comment"># 关闭次要刻度</span><br>    <span class="hljs-string">&#x27;ytick.minor.size&#x27;</span>: <span class="hljs-number">3</span>,<br>    <span class="hljs-string">&#x27;xtick.major.size&#x27;</span>: <span class="hljs-number">6</span>,              <span class="hljs-comment"># 主刻度长度</span><br>    <span class="hljs-string">&#x27;ytick.major.size&#x27;</span>: <span class="hljs-number">6</span>,<br>    <span class="hljs-string">&#x27;xtick.major.width&#x27;</span>: <span class="hljs-number">1</span>,           <span class="hljs-comment"># 主刻度粗细</span><br>    <span class="hljs-string">&#x27;ytick.major.width&#x27;</span>: <span class="hljs-number">1</span>,<br>    <span class="hljs-string">&#x27;xtick.minor.width&#x27;</span>: <span class="hljs-number">1</span>,           <span class="hljs-comment"># 次刻度粗细</span><br>    <span class="hljs-string">&#x27;ytick.minor.width&#x27;</span>: <span class="hljs-number">1</span>,<br>    <span class="hljs-comment"># 坐标轴与边框设置</span><br>    <span class="hljs-string">&#x27;axes.grid&#x27;</span>: <span class="hljs-literal">False</span>,                 <span class="hljs-comment"># 关闭网格线</span><br>    <span class="hljs-string">&#x27;axes.edgecolor&#x27;</span>: <span class="hljs-string">&#x27;gray&#x27;</span>,          <span class="hljs-comment"># 轴线颜色</span><br>    <span class="hljs-string">&#x27;axes.linewidth&#x27;</span>: <span class="hljs-number">1</span>,              <span class="hljs-comment"># 轴线粗细</span><br>    <span class="hljs-string">&#x27;axes.spines.left&#x27;</span>: <span class="hljs-literal">True</span>,           <span class="hljs-comment"># 显示所有边框</span><br>    <span class="hljs-string">&#x27;axes.spines.right&#x27;</span>: <span class="hljs-literal">True</span>,<br>    <span class="hljs-string">&#x27;axes.spines.top&#x27;</span>: <span class="hljs-literal">True</span>,<br>    <span class="hljs-string">&#x27;axes.spines.bottom&#x27;</span>: <span class="hljs-literal">True</span>,<br>    <span class="hljs-string">&#x27;mathtext.default&#x27;</span> : <span class="hljs-string">&#x27;it&#x27;</span>,          <span class="hljs-comment"># 允许使用数学表达式</span><br>    <span class="hljs-string">&#x27;mathtext.fontset&#x27;</span>: <span class="hljs-string">&#x27;stix&#x27;</span>,      <span class="hljs-comment"># 设置数学公式字体为stix，类似于 Times New Roman</span><br>    <span class="hljs-comment"># 其他设置</span><br>    <span class="hljs-string">&#x27;axes.unicode_minus&#x27;</span>: <span class="hljs-literal">False</span>         <span class="hljs-comment"># 解决负号显示问题</span><br>&#125;)<br></code></pre></td></tr></table></figure>
+
+<h3 id="2-1-基础气泡图绘制"><a href="#2-1-基础气泡图绘制" class="headerlink" title="2.1 基础气泡图绘制"></a>2.1 基础气泡图绘制</h3><p>先用上一篇的画法把 8 个条目画出来，作为优化的起点：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><code class="hljs python">fig, ax = plt.subplots(figsize=(<span class="hljs-number">10</span>, <span class="hljs-number">4</span>))<br>sns.scatterplot(<br>    data=plot_terms,<br>    x=<span class="hljs-string">&quot;Fold Enrichment&quot;</span>,<br>    y=<span class="hljs-string">&quot;Term&quot;</span>,<br>    hue=<span class="hljs-string">&quot;Category&quot;</span>,<br>    size=<span class="hljs-string">&quot;Count&quot;</span>,<br>    sizes=(<span class="hljs-number">40</span>, <span class="hljs-number">260</span>),<br>    alpha=<span class="hljs-number">0.8</span>,<br>    ax=ax,<br>)<br>ax.set_xlabel(<span class="hljs-string">&quot;Fold Enrichment&quot;</span>)<br>ax.set_ylabel(<span class="hljs-string">&quot;&quot;</span>)<br>ax.grid(axis=<span class="hljs-string">&quot;x&quot;</span>, linestyle=<span class="hljs-string">&quot;--&quot;</span>, alpha=<span class="hljs-number">0.35</span>)<br>fig.tight_layout()<br>plt.show()<br></code></pre></td></tr></table></figure>
+
+<p><img src="/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/GO%E5%AF%8C%E9%9B%86%E6%B0%94%E6%B3%A1%E5%9B%BE1.png" srcset="/img/loading.gif" lazyload alt="图2-1 GO 富集基础气泡图"></p>
+<p>这张图存在很多问题：</p>
+<ul>
+<li>图例画在数据区内部；</li>
+<li><code>Count</code> 图例刻度是数据里的原始值 (11、12、13、52、54、64) ，不够规整；</li>
+<li><code>Category</code> 还是 DAVID 导出表里的标签 <code>GOTERM_BP_ALL</code>，可读性差；</li>
+<li>没有显著性标识。</li>
+</ul>
+<p>接下来，我们一起逐项优化这些缺点。</p>
+<h3 id="2-2-添加显著性色标"><a href="#2-2-添加显著性色标" class="headerlink" title="2.2 添加显著性色标"></a>2.2 添加显著性色标</h3><p>连续的渐变色可以直观地标示气泡的显著性水平。然而，原始 FDR 值通常极小，在色彩上难以区分，因此改用 -log10 转换后的 FDR 作为颜色映射指标。需要注意的是，DAVID 输出的 <code>P-Value/FDR</code> 可能小到被存成 <code>0.0</code>，导致 <code>-log10(0) = inf</code> ，会导致色标显示异常。因此在绘制前，需对显著性指标做下限保护：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs python">plot_df = plot_terms.copy()          <span class="hljs-comment"># 不修改筛选后的数据框</span><br>plot_df[<span class="hljs-string">&#x27;log10FDR&#x27;</span>] = -np.log10(plot_df[<span class="hljs-string">&#x27;FDR&#x27;</span>].clip(lower=<span class="hljs-number">1e-300</span>))<br></code></pre></td></tr></table></figure>
+
+<p>完成显著性指标的范围调整后，即可绘制带色块注释的富集气泡图，步骤如下：</p>
+<ol>
+<li><p><strong>绘制主图</strong></p>
+ <figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-comment"># 获取 log10FDR 的最大和最小值，作为显著性色块的坐标轴区间</span><br>vmin, vmax = plot_df[<span class="hljs-string">&#x27;log10FDR&#x27;</span>].<span class="hljs-built_in">min</span>(), plot_df[<span class="hljs-string">&#x27;log10FDR&#x27;</span>].<span class="hljs-built_in">max</span>()<br><br><span class="hljs-comment"># 根据颜色绘制气泡图主图</span><br>fig, ax = plt.subplots(figsize=(<span class="hljs-number">9</span>, <span class="hljs-number">4</span>))<br>sns.scatterplot(<br>    data=plot_df,<br>    x=<span class="hljs-string">&quot;Fold Enrichment&quot;</span>,<br>    y=<span class="hljs-string">&quot;Term&quot;</span>,<br>    hue=<span class="hljs-string">&#x27;log10FDR&#x27;</span>, <span class="hljs-comment"># 颜色映射列</span><br>    size=<span class="hljs-string">&quot;Count&quot;</span>,<br>    sizes=(<span class="hljs-number">100</span>, <span class="hljs-number">500</span>),<br>    palette=<span class="hljs-string">&#x27;plasma&#x27;</span>,   <span class="hljs-comment"># 填充配色方案</span><br>    hue_norm=(vmin, vmax),  <span class="hljs-comment"># 固定颜色数值范围，保证与色标一致</span><br>    alpha=<span class="hljs-number">1</span>,<br>    legend=<span class="hljs-literal">False</span>,            <span class="hljs-comment"># 颜色和大小都改用自定义图例，先关掉默认图例</span><br>    ax=ax,<br>    zorder=<span class="hljs-number">5</span>,<br>)<br></code></pre></td></tr></table></figure>
+</li>
+<li><p><strong>绘制渐变色标</strong></p>
+<p> 先构造颜色标度数据：</p>
+ <figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-comment"># np.linspace(vmax, vmin, 256) 生成从 vmax 递减到 vmin (注意顺序是高→低) 的，256 个等间隔数值，确保色带匹配对应值</span><br><span class="hljs-comment"># reshape(行数, 列数) 重塑数组为指定形状，-1 表示自动匹配</span><br>p_values = np.linspace(vmax, vmin, <span class="hljs-number">256</span>).reshape(-<span class="hljs-number">1</span>, <span class="hljs-number">1</span>)   <span class="hljs-comment"># 顶部 = vmax = 最显著</span><br></code></pre></td></tr></table></figure>
+
+<p> 然后在主图右侧创建色标子图：</p>
+ <figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-comment"># 在图右侧新建一个独立的坐标轴 cax，位置 [水平坐标(左边), 垂直坐标(底边), 宽, 高]</span><br>cax = fig.add_axes([<span class="hljs-number">0.92</span>, <span class="hljs-number">0.15</span>, <span class="hljs-number">0.025</span>, <span class="hljs-number">0.7</span>])<br></code></pre></td></tr></table></figure>
+
+<p> 变量 <code>cax</code> 保存色标子图对象：所有与色标相关的调整都作用于 <code>cax</code>，与主图相关的调整作用于 <code>ax</code>。色标子图的绘制与美化如下：</p>
+ <figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><code class="hljs python"><br><span class="hljs-comment"># 填充渐变色带</span><br><span class="hljs-comment"># cmap=&#x27;plasma&#x27;：plasma 配色，深紫-&gt;亮黄 渐变</span><br><span class="hljs-comment"># extent=[0, 1, vmin, vmax]：色带在坐标系中占据 x∈[0,1]、y∈[vmin, vmax] 的区域</span><br>cax.imshow(p_values, aspect=<span class="hljs-string">&#x27;auto&#x27;</span>, cmap=<span class="hljs-string">&#x27;plasma&#x27;</span>, extent=[<span class="hljs-number">0</span>, <span class="hljs-number">1</span>, vmin, vmax])<br><br><span class="hljs-comment"># 不需要 x 轴刻度</span><br>cax.set_xticks([])<br><br><span class="hljs-comment"># 添加 Y 轴刻度</span><br>cax.set_yticks([vmin, vmax])<br>cax.set_title(<span class="hljs-string">r&#x27;-log$_&#123;10&#125;$(FDR)&#x27;</span>, fontsize=<span class="hljs-number">12</span>, pad=<span class="hljs-number">10</span>)<br>cax.yaxis.tick_right()<br><br><span class="hljs-comment"># 主图轴标题设置</span><br>ax.set_xlabel(<span class="hljs-string">&#x27;Fold Enrichment&#x27;</span>)<br>ax.set_ylabel(<span class="hljs-string">&#x27;&#x27;</span>)<br>plt.show()<br></code></pre></td></tr></table></figure></li>
+</ol>
+<p><img src="/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/GO%E5%AF%8C%E9%9B%86%E6%B0%94%E6%B3%A1%E5%9B%BE2.png" srcset="/img/loading.gif" lazyload alt="图2-2 有显著性注释的 GO 富集气泡图"></p>
+<h3 id="2-3-分面展示"><a href="#2-3-分面展示" class="headerlink" title="2.3 分面展示"></a>2.3 分面展示</h3><p>KEGG 富集结果通常无需分面展示，但 GO 富集结果包含生物过程 (BP) 、分子功能 (MF) 、细胞组分 (CC) 三个大类，通过分面可以直观区分条目所属类别；此外，当条目较少时，分面还能实现 KEGG 与 GO 的合并展示。</p>
+<p>分面展示的本质仍是绘制组合图：每个子图负责一个类别。但如果各子图独立绘制，会带来两个问题：</p>
+<ul>
+<li><strong>注释刻度不统一：</strong> 每个子图各自取色标和大小范围，导致坐标尺度彼此不可比——可能出现 FDR&#x3D;0.002 的点比 FDR&#x3D;0.02 的点颜色更偏紫 (更不显著) ，或 count&#x3D;60 的点小于 count&#x3D;120 的点；图例也会重复出现 3 次。</li>
+<li><strong>作图密度不统一：</strong> 各分类包含的条目数差异悬殊，有的分类可能有 10 条数据，有的只有 1 条；若简单地三等分画布，会造成数据分布疏密失衡。</li>
+</ul>
+<p>因此，绘图前需要先“统一度量衡”，再按类别切分子图。</p>
+<ol>
+<li><p><strong>统一度量衡</strong></p>
+ <figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><code class="hljs python">plot_df = plot_terms.copy()<br><br><span class="hljs-comment"># 统一气泡大小：以全表 (而非单个分面) 的 Count 范围为基准</span><br>CMIN, CMAX = plot_df[<span class="hljs-string">&#x27;Count&#x27;</span>].<span class="hljs-built_in">min</span>(), plot_df[<span class="hljs-string">&#x27;Count&#x27;</span>].<span class="hljs-built_in">max</span>() <span class="hljs-comment"># 基因数的最小、最大值</span><br>SPAN = CMAX - CMIN  <span class="hljs-comment"># 基因数差值 (极差) </span><br>plot_df[<span class="hljs-string">&#x27;bubble_size&#x27;</span>] = <span class="hljs-number">100</span> + (plot_df[<span class="hljs-string">&#x27;Count&#x27;</span>] - CMIN) / SPAN * <span class="hljs-number">400</span>  <span class="hljs-comment"># 映射到 100–500</span><br><br><span class="hljs-comment"># 统一显著性色标 (同 2.2，此处为保持连贯性再次列出) </span><br>plot_df[<span class="hljs-string">&#x27;log10FDR&#x27;</span>] = -np.log10(plot_df[<span class="hljs-string">&#x27;FDR&#x27;</span>].clip(lower=<span class="hljs-number">1e-300</span>))<br>vmin, vmax = plot_df[<span class="hljs-string">&#x27;log10FDR&#x27;</span>].<span class="hljs-built_in">min</span>(), plot_df[<span class="hljs-string">&#x27;log10FDR&#x27;</span>].<span class="hljs-built_in">max</span>()<br></code></pre></td></tr></table></figure>
+</li>
+<li><p><strong>固定绘制分类的顺序</strong></p>
+ <figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-comment"># 期望的分类顺序</span><br>desired_order = [<span class="hljs-string">&#x27;GOTERM_BP_ALL&#x27;</span>, <span class="hljs-string">&#x27;GOTERM_MF_ALL&#x27;</span>, <span class="hljs-string">&#x27;GOTERM_CC_ALL&#x27;</span>, <span class="hljs-string">&#x27;KEGG_PATHWAY&#x27;</span>]<br><br><span class="hljs-comment"># 提取数据中实际存在的分类名</span><br>cats_in_data = <span class="hljs-built_in">list</span>(pd.unique(plot_df[<span class="hljs-string">&#x27;Category&#x27;</span>]))<br><br><span class="hljs-comment"># 期望顺序优先，其余分类殿后，得到最终绘图顺序</span><br>categorys = [c <span class="hljs-keyword">for</span> c <span class="hljs-keyword">in</span> desired_order <span class="hljs-keyword">if</span> c <span class="hljs-keyword">in</span> cats_in_data]   <span class="hljs-comment"># 期望顺序优先</span><br>categorys += [c <span class="hljs-keyword">for</span> c <span class="hljs-keyword">in</span> cats_in_data <span class="hljs-keyword">if</span> c <span class="hljs-keyword">not</span> <span class="hljs-keyword">in</span> categorys]  <span class="hljs-comment"># 其余分类殿后</span><br><span class="hljs-built_in">print</span>(<span class="hljs-string">&#x27;分面顺序:&#x27;</span>, categorys)<br></code></pre></td></tr></table></figure>
+
+<p> 分类原始名称并不适合直接用于分面展示，因此还需设置分类标签的映射关系。读者可按需选用下列长、短两套标签：</p>
+ <figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-comment"># 长标签</span><br>long_names = &#123;<span class="hljs-string">&#x27;GOTERM_BP_ALL&#x27;</span>: <span class="hljs-string">&#x27;Biological Process&#x27;</span>,<br>            <span class="hljs-string">&#x27;GOTERM_MF_ALL&#x27;</span>: <span class="hljs-string">&#x27;Molecular Function&#x27;</span>,<br>            <span class="hljs-string">&#x27;GOTERM_CC_ALL&#x27;</span>: <span class="hljs-string">&#x27;Cellular Component&#x27;</span>,<br>            <span class="hljs-string">&#x27;KEGG_PATHWAY&#x27;</span>: <span class="hljs-string">&#x27;KEGG&#x27;</span>&#125;<br><br><span class="hljs-comment"># 短标签</span><br>short_names = &#123;<span class="hljs-string">&#x27;GOTERM_BP_ALL&#x27;</span>: <span class="hljs-string">&#x27;BP&#x27;</span>,<br>            <span class="hljs-string">&#x27;GOTERM_MF_ALL&#x27;</span>: <span class="hljs-string">&#x27;MF&#x27;</span>,<br>            <span class="hljs-string">&#x27;GOTERM_CC_ALL&#x27;</span>: <span class="hljs-string">&#x27;CC&#x27;</span>,<br>            <span class="hljs-string">&#x27;KEGG_PATHWAY&#x27;</span>: <span class="hljs-string">&#x27;KEGG&#x27;</span>&#125;<br></code></pre></td></tr></table></figure>
+</li>
+<li><p><strong>创建组合图</strong></p>
+<p> 由于各分类的条目数量事先不确定，分面的数量和高度都需要根据数据本身计算得出：</p>
+<ul>
+<li>基于各分类的条目数划分分面高度；</li>
+<li>基于分类数量划分分面个数。</li>
+</ul>
+ <figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-comment"># 计算各分面的条目数量</span><br>heights = [(plot_df[<span class="hljs-string">&#x27;Category&#x27;</span>] == c).<span class="hljs-built_in">sum</span>() <span class="hljs-keyword">for</span> c <span class="hljs-keyword">in</span> categorys]<br>n_all = <span class="hljs-built_in">len</span>(plot_df)<br><br><span class="hljs-comment"># 设置单个条目占据的高度</span><br>high = <span class="hljs-number">0.9</span><br><br><span class="hljs-comment"># 创建画布：高度 = 单条目高度 × 总条目数，保证行距随数据量自适应</span><br>fig = plt.figure(figsize=(<span class="hljs-number">10</span>, high * n_all))<br><br><span class="hljs-comment"># 划分主图与显著性色带两个区域</span><br><br>gs_main = GridSpec(<span class="hljs-number">1</span>, <span class="hljs-comment"># 行</span><br>                <span class="hljs-number">2</span>, <span class="hljs-comment"># 列</span><br>                figure=fig,<br>                width_ratios=[<span class="hljs-number">9.5</span>, <span class="hljs-number">0.5</span>],  <span class="hljs-comment"># 横向比例：主图 : 色带 = 9.5 : 0.5</span><br>                wspace=<span class="hljs-number">0.15</span>) <span class="hljs-comment"># 横向间隔</span><br><br><span class="hljs-comment"># 在主图区域内按分类划分分面</span><br>gs_left = GridSpecFromSubplotSpec(<span class="hljs-built_in">len</span>(categorys),   <span class="hljs-comment"># 行数=分类数</span><br>                                <span class="hljs-number">1</span>,    <span class="hljs-comment"># 列</span><br>                                subplot_spec=gs_main[<span class="hljs-number">0</span>],  <span class="hljs-comment"># 挂载位置</span><br>                                height_ratios=heights,    <span class="hljs-comment"># 纵向分布比例=各分类条目数</span><br>                                hspace=<span class="hljs-number">0</span>) <span class="hljs-comment"># 纵向间隔</span><br></code></pre></td></tr></table></figure>
+</li>
+<li><p><strong>绘制主图</strong></p>
+ <figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-comment"># 依次绘制各分面</span><br><span class="hljs-comment"># enumerate 是 Python 内置函数，遍历可迭代对象时同时返回索引和元素</span><br><span class="hljs-keyword">for</span> i, category <span class="hljs-keyword">in</span> <span class="hljs-built_in">enumerate</span>(categorys):<br>    <span class="hljs-comment"># 抽取对应分类的条目，构建子数据框</span><br>    df_sub = plot_df[plot_df[<span class="hljs-string">&#x27;Category&#x27;</span>] == category]<br>    <span class="hljs-comment"># 新建分面</span><br>    ax = fig.add_subplot(gs_left[i])<br>    sns.scatterplot(data=df_sub, x=<span class="hljs-string">&#x27;Fold Enrichment&#x27;</span>, y=<span class="hljs-string">&#x27;Term&#x27;</span>,<br>                    hue=<span class="hljs-string">&#x27;log10FDR&#x27;</span>, hue_norm=(vmin, vmax), palette=<span class="hljs-string">&#x27;plasma&#x27;</span>,  <span class="hljs-comment"># 显著性参数 (全表统一) </span><br>                    s=df_sub[<span class="hljs-string">&#x27;bubble_size&#x27;</span>],       <span class="hljs-comment"># 气泡大小 (全表统一) </span><br>                    alpha=<span class="hljs-number">1</span>, legend=<span class="hljs-literal">False</span>, ax=ax, zorder=<span class="hljs-number">5</span>)<br>    <span class="hljs-comment"># 统一 x 轴区间，保证各分面横向可比</span><br>    ax.set_xlim(plot_df[<span class="hljs-string">&#x27;Fold Enrichment&#x27;</span>].<span class="hljs-built_in">min</span>() - <span class="hljs-number">0.5</span>,<br>                plot_df[<span class="hljs-string">&#x27;Fold Enrichment&#x27;</span>].<span class="hljs-built_in">max</span>() + <span class="hljs-number">0.5</span>)<br><br>    <span class="hljs-comment"># 设置 Y 轴区间，并颠倒 Y 轴方向</span><br>    <span class="hljs-comment"># 绘图逻辑：条目按显著性排序，最显著条目位于 Y=0，其后依次为 1, 2, ... (最后一条为 条目数-1) ；</span><br>    <span class="hljs-comment"># 将 Y 轴上下限倒置为 [条目数-0.5, -0.5]，使最显著条目显示在最上方；</span><br>    <span class="hljs-comment"># 上下界各外扩 0.5，为每个条目留出适当间隔，避免气泡被裁切</span><br>    ax.set_ylim([<span class="hljs-built_in">len</span>(df_sub) - <span class="hljs-number">0.5</span>, -<span class="hljs-number">0.5</span>]) <br><br>    ax.set_ylabel(short_names.get(category, category))  <span class="hljs-comment"># 分类标签</span><br>    ax.yaxis.set_label_position(<span class="hljs-string">&#x27;right&#x27;</span>)                <span class="hljs-comment"># 分类标签置于右侧</span><br>    <span class="hljs-keyword">if</span> i &lt; <span class="hljs-built_in">len</span>(categorys) - <span class="hljs-number">1</span>:<br>        ax.spines[<span class="hljs-string">&#x27;bottom&#x27;</span>].set_visible(<span class="hljs-literal">False</span>)  <span class="hljs-comment"># 非底部分面：去掉下边框，消除分面中缝</span><br>    <span class="hljs-keyword">else</span>:<br>        ax.set_xlabel(<span class="hljs-string">&#x27;Fold Enrichment&#x27;</span>)        <span class="hljs-comment"># 最底部分面：显示 x 轴标签</span><br>    <span class="hljs-keyword">if</span> i &gt; <span class="hljs-number">0</span>:<br>        ax.spines[<span class="hljs-string">&#x27;top&#x27;</span>].set_color(<span class="hljs-string">&#x27;#808080&#x27;</span>)   <span class="hljs-comment"># 灰色点划线作为分面分隔线</span><br>        ax.spines[<span class="hljs-string">&#x27;top&#x27;</span>].set_linestyle(<span class="hljs-string">&#x27;-.&#x27;</span>)<br></code></pre></td></tr></table></figure>
+</li>
+<li><p><strong>绘制显著性色标子图</strong> (与 2.2 相同) </p>
+ <figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><code class="hljs python">cax = fig.add_subplot(gs_main[<span class="hljs-number">1</span>])<br>cax.imshow(np.linspace(vmax, vmin, <span class="hljs-number">256</span>).reshape(-<span class="hljs-number">1</span>, <span class="hljs-number">1</span>), aspect=<span class="hljs-string">&#x27;auto&#x27;</span>,<br>        cmap=<span class="hljs-string">&#x27;plasma&#x27;</span>, extent=[<span class="hljs-number">0</span>, <span class="hljs-number">1</span>, vmin, vmax])<br>cax.set_xticks([])<br>cax.set_yticks([vmin, vmax])<br>cax.set_yticklabels([<span class="hljs-string">f&#x27;<span class="hljs-subst">&#123;vmin:<span class="hljs-number">.2</span>f&#125;</span>&#x27;</span>, <span class="hljs-string">f&#x27;<span class="hljs-subst">&#123;vmax:<span class="hljs-number">.2</span>f&#125;</span>&#x27;</span>])<br>cax.set_title(<span class="hljs-string">r&#x27;-log$_&#123;10&#125;$(FDR)&#x27;</span>, fontsize=<span class="hljs-number">12</span>, pad=<span class="hljs-number">12</span>)<br>cax.yaxis.tick_right()<br>cax.yaxis.set_label_position(<span class="hljs-string">&#x27;right&#x27;</span>)<br></code></pre></td></tr></table></figure></li>
+</ol>
+<p><img src="/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/GO%E5%AF%8C%E9%9B%86%E6%B0%94%E6%B3%A1%E5%9B%BE3.png" srcset="/img/loading.gif" lazyload alt="图2-3 有显著性注释且分类展示的 GO 富集气泡图"></p>
+<h3 id="2-4-优化气泡大小图例"><a href="#2-4-优化气泡大小图例" class="headerlink" title="2.4 优化气泡大小图例"></a>2.4 优化气泡大小图例</h3><p>默认的大小图例存在两个问题：一是取值直接沿用数据原始值，往往不是 5 或 10 的倍数，观感不够工整；二是图例默认绘制在主图内部，会遮挡数据区。本节在 2.3 分面展示的基础上继续优化：将图例刻度从数据原始值替换为 5 或 10 的倍数，并把大小图例移到右侧色标子图上，与显著性色标合并为统一的右侧注释栏。</p>
+<p>图例示例值的选择应依据 Count 的跨度而定：跨度小时，1-3 个示例点足以说明大小梯度；跨度大时，3 个点过于稀疏，宜增加至 5 个。示例值的梯度 (取 5 还是 10 的倍数) 同样由数据跨度决定。</p>
+<ol>
+<li><p><strong>根据Count跨度选择示例值</strong></p>
+ <figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-comment"># 跨度小：直接取最小、中位、最大三值的5整倍数，去重后保留 1–3 个示例值</span><br><span class="hljs-keyword">if</span> SPAN &lt; <span class="hljs-number">40</span>:<br>    overlap_mid = (CMIN + CMAX) / <span class="hljs-number">2</span><br>    overlap_vals = [<span class="hljs-built_in">int</span>(CMIN / <span class="hljs-number">5</span>) * <span class="hljs-number">5</span>, <span class="hljs-built_in">int</span>(overlap_mid / <span class="hljs-number">5</span>) * <span class="hljs-number">5</span>, <span class="hljs-built_in">int</span>(CMAX / <span class="hljs-number">5</span>) * <span class="hljs-number">5</span>]<br>    overlap_vals = <span class="hljs-built_in">sorted</span>(<span class="hljs-built_in">set</span>(overlap_vals)) <br><br><span class="hljs-comment"># 跨度中等：取 3 个 10 的倍数等间隔值</span><br><span class="hljs-keyword">elif</span> SPAN &lt; <span class="hljs-number">60</span>:<br>    overlap_label = <span class="hljs-built_in">int</span>(CMAX / <span class="hljs-number">30</span>) * <span class="hljs-number">10</span><br>    overlap_vals = [overlap_label, <span class="hljs-number">2</span> * overlap_label, <span class="hljs-number">3</span> * overlap_label]<br><br><span class="hljs-comment"># 跨度大：取 5 个 10 的倍数等间隔值</span><br><span class="hljs-keyword">else</span>:<br>    overlap_label = <span class="hljs-built_in">int</span>(CMAX / <span class="hljs-number">50</span>) * <span class="hljs-number">10</span><br>    overlap_vals = [overlap_label * k <span class="hljs-keyword">for</span> k <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">1</span>, <span class="hljs-number">6</span>)]<br></code></pre></td></tr></table></figure>
+</li>
+<li><p><strong>构建图例句柄</strong></p>
+<p> 用空数据散点 (plt.scatter([], [])) 按图例所需的尺寸和颜色预先绘制图例句柄，再传入图例：</p>
+ <figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs python">handles, labels = [], []<br><span class="hljs-keyword">for</span> overlap_val <span class="hljs-keyword">in</span> overlap_vals:<br>    <span class="hljs-comment"># 与主图一致的大小映射：100 + (Count - CMIN) / SPAN * 400</span><br>    size_val = <span class="hljs-number">100</span> + (overlap_val - CMIN) / SPAN * <span class="hljs-number">400</span><br>    handle = plt.scatter([], [], s=size_val, color=<span class="hljs-string">&#x27;gray&#x27;</span>, alpha=<span class="hljs-number">0.8</span>)<br>    handles.append(handle)<br>    labels.append(<span class="hljs-string">f&#x27;<span class="hljs-subst">&#123;overlap_val:<span class="hljs-number">.0</span>f&#125;</span>&#x27;</span>)<br></code></pre></td></tr></table></figure>
+</li>
+<li><p><strong>挂载到显著性色标子图</strong></p>
+<p> 图例挂载在色标子图 cax 上，锚点坐标以画布比例给出，需按实际版式微调：</p>
+ <figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-comment"># 图例锚点位置 (画布比例坐标，依据版式微调) </span><br>overlap_pos = [<span class="hljs-number">0.9</span>,<span class="hljs-number">0.6</span>]<br>size_legend = cax.legend(<br>    handles, labels,<br>    loc=<span class="hljs-string">&#x27;upper left&#x27;</span>,<br>    bbox_to_anchor=(overlap_pos[<span class="hljs-number">0</span>], overlap_pos[<span class="hljs-number">1</span>]),  <span class="hljs-comment"># 图例锚点，依据版式微调</span><br>    title=<span class="hljs-string">&#x27;Count&#x27;</span>,<br>    title_fontsize=<span class="hljs-number">14</span>,<br>    frameon=<span class="hljs-literal">False</span>,      <span class="hljs-comment"># 不加图例边框</span><br>    scatterpoints=<span class="hljs-number">1</span>,    <span class="hljs-comment"># 每个图例项只画一个示例点</span><br>    handletextpad=<span class="hljs-number">1</span>,    <span class="hljs-comment"># 示例点与文字的间距</span><br>    borderpad=<span class="hljs-number">1.5</span>,      <span class="hljs-comment"># 图例内边距</span><br>    ncol=<span class="hljs-number">1</span>,             <span class="hljs-comment"># 图例单列排布</span><br>)<br></code></pre></td></tr></table></figure></li>
+</ol>
+<p>通过本节的优化，已达到了预期效果，如图 2-4 所示：</p>
+<p><img src="/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/GO%E5%AF%8C%E9%9B%86%E6%B0%94%E6%B3%A1%E5%9B%BE4.png" srcset="/img/loading.gif" lazyload alt="图2-4 GO 富集气泡图的最终优化效果"></p>
+<hr>
+<h2 id="3-模块化封装"><a href="#3-模块化封装" class="headerlink" title="3. 模块化封装"></a>3. 模块化封装</h2><p>跟随前文步骤实践至此，各位读者应当已经注意到，笔者在前文代码中已设计了不少兼容不同 GO&#x2F;KEGG 结果的处理逻辑，并保留了许多可手动调整的参数。由于该功能使用频繁，这些设计都是为后续复用所做的准备。代码虽已足够完善、逻辑清晰，但绘图复用时篇幅较长，手动依次调参仍容易错漏，增加复用成本，因此有必要进行模块化封装。封装后，调用时只需修改几个简单参数。下面笔者将带领大家完成模块化封装。</p>
+<h3 id="3-0-封装前的设计"><a href="#3-0-封装前的设计" class="headerlink" title="3.0 封装前的设计"></a>3.0 封装前的设计</h3><p>软件工程理念的基础知识见此前博客 <a href="/2026/08/11/%E5%91%8A%E5%88%AB%E6%84%8F%E5%A4%A7%E5%88%A9%E9%9D%A2%E6%9D%A1%EF%BC%9A7-%E4%B8%AA%E5%8E%9F%E5%88%99%E5%86%99%E5%87%BA-Bug-%E6%97%A0%E5%A4%84%E5%8F%AF%E8%97%8F%E7%9A%84%E6%95%B4%E6%B4%81%E4%BB%A3%E7%A0%81/" title="告别意大利面条：7 个原则，写出 Bug 无处可藏的整洁代码">告别意大利面条：7 个原则，写出 Bug 无处可藏的整洁代码</a>，本篇不再赘述。封装前需先明确以下四点：</p>
+<ol>
+<li><p><strong>封装层级：</strong> 这是一个功能模块，还是针对同一对象的多个功能模块？应封装为函数，还是复杂到需要封装为类？</p>
+<p>这段代码本质上是一个绘图流程：虽然包含部分数据处理，但这些处理都服务于绘图，属于固定步骤。整体上，它实现的是“从输入的富集结果矩阵到输出图像”的完整过程，是单一功能模块，因此封装为一个函数即可。</p>
+</li>
+<li><p><strong>封装范围：</strong> 从哪一部分开始封装？</p>
+<p> 绘图风格 (配色、字体等) 可能需要用户按需自定义，不宜纳入封装；2.1 和 2.2 属于探索阶段代码，也不宜封装。应封装的是 2.3 + 2.4 的代码。</p>
+</li>
+<li><p><strong>输入接口：</strong>  哪些参数是调用者需要修改的？哪些可以有预设值？模块正常运行最少需要哪些输入数据、有哪些取值范围限制？遇到哪些数据异常必须报错？</p>
+<p> 模块正常运行，必须有包含分类、条目、基因数、富集倍数、显著性这五类信息的数据框输入，缺少以上任意一列时必须报出异常；除此之外的数据均可设预设值。用户需要修改的参数包括：</p>
+<ul>
+<li>配色方案；</li>
+<li>显著性色标的长度与位置、气泡大小图例的位置；</li>
+<li>单个条目占据的高度；</li>
+<li>整幅图的宽度、主图、注释的横向比例、间隔；</li>
+<li>输入数据框，及其中分类、条目、基因数、富集倍数、显著性各列的列名；</li>
+<li>显著性列的取值类型，[“Bonferroni”,”FDR”,”Fisher Exact”,未校正的<em>p</em>值]；</li>
+<li>是否对显著性取 -log10；</li>
+<li>分类的期望顺序，以及分类名的映射字典、是否自定义映射规则；</li>
+<li>是否以文件形式保存图像，以及保存路径、文件名、分辨率、格式。</li>
+</ul>
+</li>
+<li><p><strong>输出接口：</strong> 是否需要输出？以哪种格式输出？</p>
+<p> 函数返回 <code>fig</code> (及 <code>ax</code>) 对象即可：在交互环境中由 <code>plt.show()</code> 展示，需要存档时由调用者对返回对象调用 <code>savefig()</code>，或使用上面第 3 点中的保存参数。</p>
+</li>
+</ol>
+<h3 id="3-1-封装"><a href="#3-1-封装" class="headerlink" title="3.1 封装"></a>3.1 封装</h3><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br><span class="line">107</span><br><span class="line">108</span><br><span class="line">109</span><br><span class="line">110</span><br><span class="line">111</span><br><span class="line">112</span><br><span class="line">113</span><br><span class="line">114</span><br><span class="line">115</span><br><span class="line">116</span><br><span class="line">117</span><br><span class="line">118</span><br><span class="line">119</span><br><span class="line">120</span><br><span class="line">121</span><br><span class="line">122</span><br><span class="line">123</span><br><span class="line">124</span><br><span class="line">125</span><br><span class="line">126</span><br><span class="line">127</span><br><span class="line">128</span><br><span class="line">129</span><br><span class="line">130</span><br><span class="line">131</span><br><span class="line">132</span><br><span class="line">133</span><br><span class="line">134</span><br><span class="line">135</span><br><span class="line">136</span><br><span class="line">137</span><br><span class="line">138</span><br><span class="line">139</span><br><span class="line">140</span><br><span class="line">141</span><br><span class="line">142</span><br><span class="line">143</span><br><span class="line">144</span><br><span class="line">145</span><br><span class="line">146</span><br><span class="line">147</span><br><span class="line">148</span><br><span class="line">149</span><br><span class="line">150</span><br><span class="line">151</span><br><span class="line">152</span><br><span class="line">153</span><br><span class="line">154</span><br><span class="line">155</span><br><span class="line">156</span><br><span class="line">157</span><br><span class="line">158</span><br><span class="line">159</span><br><span class="line">160</span><br><span class="line">161</span><br><span class="line">162</span><br><span class="line">163</span><br><span class="line">164</span><br><span class="line">165</span><br><span class="line">166</span><br><span class="line">167</span><br><span class="line">168</span><br><span class="line">169</span><br><span class="line">170</span><br><span class="line">171</span><br><span class="line">172</span><br><span class="line">173</span><br><span class="line">174</span><br><span class="line">175</span><br><span class="line">176</span><br><span class="line">177</span><br><span class="line">178</span><br><span class="line">179</span><br><span class="line">180</span><br><span class="line">181</span><br><span class="line">182</span><br><span class="line">183</span><br><span class="line">184</span><br><span class="line">185</span><br><span class="line">186</span><br><span class="line">187</span><br><span class="line">188</span><br><span class="line">189</span><br><span class="line">190</span><br><span class="line">191</span><br><span class="line">192</span><br><span class="line">193</span><br><span class="line">194</span><br><span class="line">195</span><br><span class="line">196</span><br><span class="line">197</span><br><span class="line">198</span><br><span class="line">199</span><br><span class="line">200</span><br><span class="line">201</span><br><span class="line">202</span><br><span class="line">203</span><br><span class="line">204</span><br><span class="line">205</span><br><span class="line">206</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np<br><span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd<br><span class="hljs-keyword">import</span> matplotlib.pyplot <span class="hljs-keyword">as</span> plt<br><span class="hljs-keyword">import</span> seaborn <span class="hljs-keyword">as</span> sns<br><span class="hljs-keyword">from</span> matplotlib.gridspec <span class="hljs-keyword">import</span> GridSpec, GridSpecFromSubplotSpec<br><br><span class="hljs-keyword">def</span> <span class="hljs-title function_">plot_enrichment_bubbles</span>(<span class="hljs-params"></span><br><span class="hljs-params">    df,</span><br><span class="hljs-params">    <span class="hljs-comment"># ---- 输入数据框的列名 (默认为 DAVID 列名) ----</span></span><br><span class="hljs-params">    col_category=<span class="hljs-string">&#x27;Category&#x27;</span>,       <span class="hljs-comment"># 分类列</span></span><br><span class="hljs-params">    col_term=<span class="hljs-string">&#x27;Term&#x27;</span>,               <span class="hljs-comment"># 条目列</span></span><br><span class="hljs-params">    col_count=<span class="hljs-string">&#x27;Count&#x27;</span>,             <span class="hljs-comment"># 基因数列</span></span><br><span class="hljs-params">    col_fe=<span class="hljs-string">&#x27;Fold Enrichment&#x27;</span>,      <span class="hljs-comment"># 富集倍数列</span></span><br><span class="hljs-params">    col_sig=<span class="hljs-string">&#x27;FDR&#x27;</span>,                 <span class="hljs-comment"># 显著性列</span></span><br><span class="hljs-params">    <span class="hljs-comment"># ---- 显著性参数 ----</span></span><br><span class="hljs-params">    sig_label=<span class="hljs-literal">None</span>,                <span class="hljs-comment"># 色标标题中显示的显著性名称，默认取 col_sig</span></span><br><span class="hljs-params">    log10_sig=<span class="hljs-literal">True</span>,                <span class="hljs-comment"># 是否对显著性取 -log10</span></span><br><span class="hljs-params">    <span class="hljs-comment"># ---- 外观参数 ----</span></span><br><span class="hljs-params">    palette=<span class="hljs-string">&#x27;plasma&#x27;</span>,              <span class="hljs-comment"># 显著性配色方案</span></span><br><span class="hljs-params">    item_height=<span class="hljs-number">0.9</span>,               <span class="hljs-comment"># 单个条目占据的画布高度</span></span><br><span class="hljs-params">    fig_width=<span class="hljs-number">10</span>,                  <span class="hljs-comment"># 整幅图的宽度</span></span><br><span class="hljs-params">    width_ratios=(<span class="hljs-params"><span class="hljs-number">9.5</span>, <span class="hljs-number">0.5</span></span>),       <span class="hljs-comment"># 主图 : 色标 的横向比例</span></span><br><span class="hljs-params">    wspace=<span class="hljs-number">0.13</span>,                   <span class="hljs-comment"># 主图与色标的横向间隔</span></span><br><span class="hljs-params">    size_pos=(<span class="hljs-params"><span class="hljs-number">0.93</span>,<span class="hljs-number">0.925</span></span>),         <span class="hljs-comment"># 大小图例锚点 (画布比例坐标，按版式微调) </span></span><br><span class="hljs-params">    cbar_len=<span class="hljs-number">0.7</span>,                  <span class="hljs-comment"># 色标长度 (占画布高度的比例，0-1) </span></span><br><span class="hljs-params">    cbar_bottom=<span class="hljs-number">0.13</span>,              <span class="hljs-comment"># 色标底边位置 (画布高度比例，0-1) </span></span><br><span class="hljs-params">    legend_loc=<span class="hljs-string">&#x27;upper left&#x27;</span>,       <span class="hljs-comment"># 图例哪个角对齐锚点</span></span><br><span class="hljs-params">    legend_coordsys=<span class="hljs-string">&#x27;figure&#x27;</span>,         <span class="hljs-comment"># &#x27;cax&#x27; 大小图例随色标联动 | &#x27;figure&#x27; 大小图例独立</span></span><br><span class="hljs-params">    <span class="hljs-comment"># ---- 分类参数 ----</span></span><br><span class="hljs-params">    category_order=<span class="hljs-literal">None</span>,           <span class="hljs-comment"># 期望的分类顺序，None 用内置默认</span></span><br><span class="hljs-params">    label_map=<span class="hljs-string">&#x27;short&#x27;</span>,             <span class="hljs-comment"># &#x27;short&#x27; | &#x27;long&#x27; | 自定义 dict</span></span><br><span class="hljs-params">    sort_by_sig=<span class="hljs-literal">True</span>,              <span class="hljs-comment"># 按显著性排序 (最显著在最上方) </span></span><br><span class="hljs-params">    <span class="hljs-comment"># ---- 保存参数 ----</span></span><br><span class="hljs-params">    save_path=<span class="hljs-literal">None</span>,                <span class="hljs-comment"># 保存路径；None 只展示不保存</span></span><br><span class="hljs-params">    save_format=<span class="hljs-string">&#x27;png&#x27;</span>,</span><br><span class="hljs-params">    dpi=<span class="hljs-number">300</span>,</span><br><span class="hljs-params">    <span class="hljs-comment"># 内置分类标签映射 (DAVID 分类名) ，用户可输入为自定义字典</span></span><br><span class="hljs-params">    SHORT_NAMES = &#123;</span><br><span class="hljs-params">        <span class="hljs-string">&#x27;GOTERM_BP_ALL&#x27;</span>: <span class="hljs-string">&#x27;BP&#x27;</span>,</span><br><span class="hljs-params">        <span class="hljs-string">&#x27;GOTERM_MF_ALL&#x27;</span>: <span class="hljs-string">&#x27;MF&#x27;</span>,</span><br><span class="hljs-params">        <span class="hljs-string">&#x27;GOTERM_CC_ALL&#x27;</span>: <span class="hljs-string">&#x27;CC&#x27;</span>,</span><br><span class="hljs-params">        <span class="hljs-string">&#x27;KEGG_PATHWAY&#x27;</span>: <span class="hljs-string">&#x27;KEGG&#x27;</span>,</span><br><span class="hljs-params">    &#125;,</span><br><span class="hljs-params">    LONG_NAMES = &#123;</span><br><span class="hljs-params">        <span class="hljs-string">&#x27;GOTERM_BP_ALL&#x27;</span>: <span class="hljs-string">&#x27;Biological Process&#x27;</span>,</span><br><span class="hljs-params">        <span class="hljs-string">&#x27;GOTERM_MF_ALL&#x27;</span>: <span class="hljs-string">&#x27;Molecular Function&#x27;</span>,</span><br><span class="hljs-params">        <span class="hljs-string">&#x27;GOTERM_CC_ALL&#x27;</span>: <span class="hljs-string">&#x27;Cellular Component&#x27;</span>,</span><br><span class="hljs-params">        <span class="hljs-string">&#x27;KEGG_PATHWAY&#x27;</span>: <span class="hljs-string">&#x27;KEGG&#x27;</span>,</span><br><span class="hljs-params">    &#125;,</span><br><span class="hljs-params">    <span class="hljs-comment"># 内置分类展示顺序</span></span><br><span class="hljs-params">    DEFAULT_ORDER = [<span class="hljs-string">&#x27;GOTERM_BP_ALL&#x27;</span>, <span class="hljs-string">&#x27;GOTERM_MF_ALL&#x27;</span>, <span class="hljs-string">&#x27;GOTERM_CC_ALL&#x27;</span>, <span class="hljs-string">&#x27;KEGG_PATHWAY&#x27;</span>]</span><br><span class="hljs-params"></span><br><span class="hljs-params"></span>):<br>    <span class="hljs-string">&quot;&quot;&quot;绘制分面富集气泡图：颜色映射显著性 (可选 -log10 变换) ，大小映射基因数。</span><br><span class="hljs-string"></span><br><span class="hljs-string">    右侧注释栏包含显著性色标与 Count 大小图例，图例刻度自动取 5 或 10</span><br><span class="hljs-string">    的倍数。必需列 (分类、条目、基因数、富集倍数、显著性) 缺失时抛出</span><br><span class="hljs-string">    KeyError。</span><br><span class="hljs-string"></span><br><span class="hljs-string">    Parameters</span><br><span class="hljs-string">    ----------</span><br><span class="hljs-string">    df : pd.DataFrame</span><br><span class="hljs-string">        富集结果表，需含上述五类信息列，支持 GO BP/MF/CC 与 KEGG 等混排。</span><br><span class="hljs-string"></span><br><span class="hljs-string">    Returns</span><br><span class="hljs-string">    -------</span><br><span class="hljs-string">    (fig, ax, cax) : 主图与色标的坐标轴对象，便于后续微调。</span><br><span class="hljs-string">    &quot;&quot;&quot;</span><br>    <span class="hljs-comment"># ================= 1. 输入校验 =================</span><br>    required = [col_category, col_term, col_count, col_fe, col_sig]<br>    missing = [c <span class="hljs-keyword">for</span> c <span class="hljs-keyword">in</span> required <span class="hljs-keyword">if</span> c <span class="hljs-keyword">not</span> <span class="hljs-keyword">in</span> df.columns]<br>    <span class="hljs-keyword">if</span> missing:<br>        <span class="hljs-keyword">raise</span> KeyError(<span class="hljs-string">f&#x27;输入数据框缺少必需列: <span class="hljs-subst">&#123;missing&#125;</span> (可用对应参数重命名列)&#x27;</span>)<br>    <span class="hljs-keyword">if</span> df.empty:<br>        <span class="hljs-keyword">raise</span> ValueError(<span class="hljs-string">&#x27;输入数据框为空，无法绘图&#x27;</span>)<br><br>    plot_df = df.copy()<br><br>    <span class="hljs-keyword">if</span> legend_coordsys <span class="hljs-keyword">not</span> <span class="hljs-keyword">in</span> (<span class="hljs-string">&#x27;cax&#x27;</span>, <span class="hljs-string">&#x27;figure&#x27;</span>):<br>        <span class="hljs-keyword">raise</span> ValueError(<br>            <span class="hljs-string">f&quot;legend_coordsys 只能是 &#x27;cax&#x27; 或 &#x27;figure&#x27;，收到: <span class="hljs-subst">&#123;legend_coordsys!r&#125;</span>&quot;</span>)<br><br>    <span class="hljs-comment"># ================= 2. 统一度量衡 =================</span><br>    <span class="hljs-comment"># 气泡大小：以全表 (而非单个分面) 的 Count 范围为基准，映射到 100-500</span><br>    cmin, cmax = plot_df[col_count].<span class="hljs-built_in">min</span>(), plot_df[col_count].<span class="hljs-built_in">max</span>()<br>    span = cmax - cmin<br>    <span class="hljs-keyword">if</span> span == <span class="hljs-number">0</span>:<br>        plot_df[<span class="hljs-string">&#x27;_bubble_size&#x27;</span>] = <span class="hljs-number">300.0</span>   <span class="hljs-comment"># 所有条目基因数相同：统一取中等大小</span><br>    <span class="hljs-keyword">else</span>:<br>        plot_df[<span class="hljs-string">&#x27;_bubble_size&#x27;</span>] = <span class="hljs-number">100</span> + (plot_df[col_count] - cmin) / span * <span class="hljs-number">400</span><br><br>    <span class="hljs-comment"># 显著性：可选 -log10 变换；FDR 可能为 0.0，需下限保护防 inf</span><br>    <span class="hljs-keyword">if</span> log10_sig:<br>        plot_df[<span class="hljs-string">&#x27;_sig_plot&#x27;</span>] = -np.log10(plot_df[col_sig].clip(lower=<span class="hljs-number">1e-300</span>))<br>        cbar_title = <span class="hljs-string">rf&#x27;$-\log_&#123;&#123;10&#125;&#125;$(<span class="hljs-subst">&#123;sig_label <span class="hljs-keyword">or</span> col_sig&#125;</span>)&#x27;</span><br>    <span class="hljs-keyword">else</span>:<br>        plot_df[<span class="hljs-string">&#x27;_sig_plot&#x27;</span>] = plot_df[col_sig]<br>        cbar_title = sig_label <span class="hljs-keyword">or</span> col_sig<br>    vmin = plot_df[<span class="hljs-string">&#x27;_sig_plot&#x27;</span>].<span class="hljs-built_in">min</span>()<br>    vmax = <span class="hljs-built_in">max</span>(plot_df[<span class="hljs-string">&#x27;_sig_plot&#x27;</span>].<span class="hljs-built_in">max</span>(), vmin + <span class="hljs-number">1e-9</span>)   <span class="hljs-comment"># 防 vmin == vmax 色标退化</span><br><br>    <span class="hljs-comment"># ================= 3. 分类顺序与标签 =================</span><br>    desired = category_order <span class="hljs-keyword">if</span> category_order <span class="hljs-keyword">is</span> <span class="hljs-keyword">not</span> <span class="hljs-literal">None</span> <span class="hljs-keyword">else</span> DEFAULT_ORDER<br>    cats_in_data = <span class="hljs-built_in">list</span>(pd.unique(plot_df[col_category]))<br>    categories = [c <span class="hljs-keyword">for</span> c <span class="hljs-keyword">in</span> desired <span class="hljs-keyword">if</span> c <span class="hljs-keyword">in</span> cats_in_data]      <span class="hljs-comment"># 期望顺序优先</span><br>    categories += [c <span class="hljs-keyword">for</span> c <span class="hljs-keyword">in</span> cats_in_data <span class="hljs-keyword">if</span> c <span class="hljs-keyword">not</span> <span class="hljs-keyword">in</span> categories]  <span class="hljs-comment"># 其余殿后</span><br><br>    <span class="hljs-keyword">if</span> <span class="hljs-built_in">isinstance</span>(label_map, <span class="hljs-built_in">str</span>):<br>        labels = LONG_NAMES <span class="hljs-keyword">if</span> label_map == <span class="hljs-string">&#x27;long&#x27;</span> <span class="hljs-keyword">else</span> SHORT_NAMES<br>    <span class="hljs-keyword">elif</span> label_map <span class="hljs-keyword">is</span> <span class="hljs-literal">None</span>:<br>        labels = SHORT_NAMES<br>    <span class="hljs-keyword">else</span>:<br>        labels = label_map                       <span class="hljs-comment"># 自定义映射字典</span><br><br>    <span class="hljs-comment"># ================= 4. 图例示例值 (按 Count 跨度分档) =================</span><br>    <span class="hljs-keyword">if</span> span == <span class="hljs-number">0</span>:<br>        overlap_vals = [cmin]<br>    <span class="hljs-keyword">elif</span> span &lt; <span class="hljs-number">40</span>:<br>        <span class="hljs-comment"># 跨度小：最小值向上取整、中位与最大值向下取整到 5 的倍数，</span><br>        <span class="hljs-comment"># 去重并限定在数据范围内</span><br>        overlap_mid = (cmin + cmax) / <span class="hljs-number">2</span><br>        vals = [-(-cmin // <span class="hljs-number">5</span>) * <span class="hljs-number">5</span>, <span class="hljs-built_in">int</span>(overlap_mid / <span class="hljs-number">5</span>) * <span class="hljs-number">5</span>, <span class="hljs-built_in">int</span>(cmax / <span class="hljs-number">5</span>) * <span class="hljs-number">5</span>]<br>        overlap_vals = <span class="hljs-built_in">sorted</span>(&#123;v <span class="hljs-keyword">for</span> v <span class="hljs-keyword">in</span> vals <span class="hljs-keyword">if</span> cmin &lt;= v &lt;= cmax&#125;) <span class="hljs-keyword">or</span> [cmin]<br>    <span class="hljs-keyword">elif</span> span &lt; <span class="hljs-number">60</span>:<br>        <span class="hljs-comment"># 跨度中等：3 个 10 的倍数等间隔值 (下限保护，防止取到 0) </span><br>        overlap_label = <span class="hljs-built_in">max</span>(<span class="hljs-built_in">int</span>(cmax / <span class="hljs-number">30</span>) * <span class="hljs-number">10</span>, <span class="hljs-number">10</span>)<br>        overlap_vals = [overlap_label * k <span class="hljs-keyword">for</span> k <span class="hljs-keyword">in</span> (<span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">3</span>)]<br>    <span class="hljs-keyword">else</span>:<br>        <span class="hljs-comment"># 跨度大：5 个 10 的倍数等间隔值</span><br>        overlap_label = <span class="hljs-built_in">max</span>(<span class="hljs-built_in">int</span>(cmax / <span class="hljs-number">50</span>) * <span class="hljs-number">10</span>, <span class="hljs-number">10</span>)<br>        overlap_vals = [overlap_label * k <span class="hljs-keyword">for</span> k <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">1</span>, <span class="hljs-number">6</span>)]<br><br>    <span class="hljs-comment"># ================= 5. 布局：画布与分面 =================</span><br>    heights = [(plot_df[col_category] == c).<span class="hljs-built_in">sum</span>() <span class="hljs-keyword">for</span> c <span class="hljs-keyword">in</span> categories]<br>    n_all = <span class="hljs-built_in">len</span>(plot_df)<br>    fig = plt.figure(figsize=(fig_width, item_height * n_all))<br><br>    <span class="hljs-comment"># 主图 + 色标两个区域</span><br>    gs_main = GridSpec(<span class="hljs-number">1</span>, <span class="hljs-number">2</span>, figure=fig, width_ratios=<span class="hljs-built_in">list</span>(width_ratios),<br>                       wspace=wspace)<br>    <span class="hljs-comment"># 主图区域内按分类划分分面，高度比例 = 各分类条目数</span><br>    gs_left = GridSpecFromSubplotSpec(<span class="hljs-built_in">len</span>(categories), <span class="hljs-number">1</span>,<br>                                      subplot_spec=gs_main[<span class="hljs-number">0</span>],<br>                                      height_ratios=heights, hspace=<span class="hljs-number">0</span>)<br><br>    <span class="hljs-comment"># ================= 6. 主图 =================</span><br>    xmin, xmax = plot_df[col_fe].<span class="hljs-built_in">min</span>() - <span class="hljs-number">0.5</span>, plot_df[col_fe].<span class="hljs-built_in">max</span>() + <span class="hljs-number">0.5</span><br>    <span class="hljs-keyword">for</span> i, category <span class="hljs-keyword">in</span> <span class="hljs-built_in">enumerate</span>(categories):<br>        df_sub = plot_df[plot_df[col_category] == category]<br>        <span class="hljs-keyword">if</span> sort_by_sig:<br>            df_sub = df_sub.sort_values(col_sig, ascending=<span class="hljs-literal">True</span>)  <span class="hljs-comment"># 最显著排最前</span><br>        ax = fig.add_subplot(gs_left[i])<br>        sns.scatterplot(data=df_sub, x=col_fe, y=col_term,<br>                        hue=<span class="hljs-string">&#x27;_sig_plot&#x27;</span>, hue_norm=(vmin, vmax), palette=palette,<br>                        s=df_sub[<span class="hljs-string">&#x27;_bubble_size&#x27;</span>], alpha=<span class="hljs-number">1</span>, legend=<span class="hljs-literal">False</span>,<br>                        ax=ax, zorder=<span class="hljs-number">5</span>)<br>        <span class="hljs-comment"># 统一 x 轴区间，保证各分面横向可比</span><br>        ax.set_xlim(xmin, xmax)<br>        <span class="hljs-comment"># y 轴倒置：最显著条目 (Y=0) 在最上方；上下界各外扩 0.5 防裁切</span><br>        ax.set_ylim([<span class="hljs-built_in">len</span>(df_sub) - <span class="hljs-number">0.5</span>, -<span class="hljs-number">0.5</span>])<br>        ax.set_ylabel(labels.get(category, category))   <span class="hljs-comment"># 分类标签置于右侧</span><br>        ax.yaxis.set_label_position(<span class="hljs-string">&#x27;right&#x27;</span>)<br>        <span class="hljs-keyword">if</span> i &lt; <span class="hljs-built_in">len</span>(categories) - <span class="hljs-number">1</span>:<br>            ax.spines[<span class="hljs-string">&#x27;bottom&#x27;</span>].set_visible(<span class="hljs-literal">False</span>)  <span class="hljs-comment"># 非底部分面：去下边框消除中缝</span><br>        <span class="hljs-keyword">else</span>:<br>            ax.set_xlabel(col_fe)                   <span class="hljs-comment"># 最底部分面：显示 x 轴标签</span><br>        <span class="hljs-keyword">if</span> i &gt; <span class="hljs-number">0</span>:<br>            ax.spines[<span class="hljs-string">&#x27;top&#x27;</span>].set_color(<span class="hljs-string">&#x27;#808080&#x27;</span>)   <span class="hljs-comment"># 灰色点划线作为分面分隔</span><br>            ax.spines[<span class="hljs-string">&#x27;top&#x27;</span>].set_linestyle(<span class="hljs-string">&#x27;-.&#x27;</span>)<br><br>    <span class="hljs-comment"># ================= 7. 显著性色标 =================</span><br>    cax = fig.add_subplot(gs_main[<span class="hljs-number">1</span>])<br>    <span class="hljs-comment"># 色标的纵向长度与位置：保持横向范围不变，仅按参数调整底边与高度</span><br>    pos = cax.get_position()<br>    cax.set_position([pos.x0, cbar_bottom, pos.width, cbar_len])<br>    cax.imshow(np.linspace(vmax, vmin, <span class="hljs-number">256</span>).reshape(-<span class="hljs-number">1</span>, <span class="hljs-number">1</span>), aspect=<span class="hljs-string">&#x27;auto&#x27;</span>,<br>               cmap=palette, extent=[<span class="hljs-number">0</span>, <span class="hljs-number">1</span>, vmin, vmax])<br>    cax.set_xticks([])<br>    cax.set_yticks([vmin, vmax])<br>    cax.set_yticklabels([<span class="hljs-string">f&#x27;<span class="hljs-subst">&#123;vmin:<span class="hljs-number">.2</span>f&#125;</span>&#x27;</span>, <span class="hljs-string">f&#x27;<span class="hljs-subst">&#123;vmax:<span class="hljs-number">.2</span>f&#125;</span>&#x27;</span>])<br>    cax.set_title(cbar_title, fontsize=<span class="hljs-number">12</span>, pad=<span class="hljs-number">12</span>)<br>    cax.yaxis.tick_right()<br>    cax.yaxis.set_label_position(<span class="hljs-string">&#x27;right&#x27;</span>)<br><br>    <span class="hljs-comment"># ================= 8. 大小图例 (挂载到色标子图) =================</span><br>    handles, labels_leg = [], []<br>    <span class="hljs-keyword">for</span> val <span class="hljs-keyword">in</span> overlap_vals:<br>        size_val = <span class="hljs-number">100</span> + (val - cmin) / span * <span class="hljs-number">400</span> <span class="hljs-keyword">if</span> span <span class="hljs-keyword">else</span> <span class="hljs-number">300.0</span><br>        handle = plt.scatter([], [], s=size_val, color=<span class="hljs-string">&#x27;gray&#x27;</span>, alpha=<span class="hljs-number">0.8</span>)  <span class="hljs-comment"># 空数据示例点</span><br>        handles.append(handle)<br>        labels_leg.append(<span class="hljs-string">f&#x27;<span class="hljs-subst">&#123;val:<span class="hljs-number">.0</span>f&#125;</span>&#x27;</span>)<br>    <br>    legend_kwargs = <span class="hljs-built_in">dict</span>(<br>        loc=legend_loc,<br>        bbox_to_anchor=<span class="hljs-built_in">tuple</span>(size_pos),<br>        title=<span class="hljs-string">&#x27;Count&#x27;</span>, title_fontsize=<span class="hljs-number">14</span>, frameon=<span class="hljs-literal">False</span>,<br>        scatterpoints=<span class="hljs-number">1</span>, handletextpad=<span class="hljs-number">1</span>, borderpad=<span class="hljs-number">1.5</span>, ncol=<span class="hljs-number">1</span>,<br>    )<br>    <span class="hljs-keyword">if</span> legend_coordsys == <span class="hljs-string">&#x27;figure&#x27;</span>:<br>        legend_kwargs[<span class="hljs-string">&#x27;bbox_transform&#x27;</span>] = fig.transFigure<br>    cax.legend(handles, labels_leg, **legend_kwargs)<br><br>    <span class="hljs-comment"># ================= 9. 保存与返回 =================</span><br>    <span class="hljs-keyword">if</span> save_path:<br>        fig.savefig(save_path, <span class="hljs-built_in">format</span>=save_format, dpi=dpi, bbox_inches=<span class="hljs-string">&#x27;tight&#x27;</span>)<br>    <span class="hljs-keyword">return</span> fig, ax, cax<br></code></pre></td></tr></table></figure>
+
+<p>通过默认参数调用函数：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs python">plot_enrichment_bubbles(plot_terms)<br></code></pre></td></tr></table></figure>
+
+<p><img src="/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/GO%E5%AF%8C%E9%9B%86%E6%B0%94%E6%B3%A1%E5%9B%BE5.png" srcset="/img/loading.gif" lazyload alt="图3-1 绘图函数调用效果"></p>
+<hr>
+<p>本篇承接上一篇的简单气泡图，依次完成了指定展示条目、显著性颜色映射、BP&#x2F;MF&#x2F;CC&#x2F;KEGG 分面展示、气泡大小图例规整化，最后将全部代码封装为一个便于复用的绘图函数。至此，本系列的更新计划基本完成，暂告一段落。</p>
+<p>若各位读者在复现过程中遇到 bug，有更好的整理思路或对本系列后续更新的建议，抑或发现本教程尚有可优化之处，欢迎发送邮件至 <a href="mailto:&#x61;&#117;&#114;&#x6f;&#114;&#x61;&#104;&#105;&#x6b;&#101;&#114;&#64;&#49;&#54;&#x33;&#x2e;&#x63;&#x6f;&#x6d;">aurorahiker@163.com</a> 与笔者交流。本系列后续如有新的绘图需求或读者反馈较多的问题，笔者会不定期增补；此外，笔者也将恢复分子对接系列的更新，敬请期待。</p>
+<hr>
+<h2 id="参考与引用"><a href="#参考与引用" class="headerlink" title="参考与引用"></a>参考与引用</h2><ol class="reference-list"> 
+    <li id="ref1"> 
+        Leong HS, Dawson K, Wirth C, et al. A global non-coding RNA system modulates fission yeast protein levels in response to stress. <em>Nature Communications</em>. 2014;5:3947. 
+        <a target="_blank" rel="noopener" href="https://doi.org/10.1038/ncomms4947">doi:10.1038/ncomms4947</a> 
+    </li> 
+</ol>
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/RNA-seq%E5%9F%BA%E5%9B%A0%E8%A1%A8%E8%BE%BE%E7%9F%A9%E9%98%B5%E5%88%86%E6%9E%90%E5%AE%9E%E6%88%98/" class="category-chain-item">RNA-seq基因表达矩阵分析实战</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/Python-%E5%85%A5%E9%97%A8/" class="print-no-link">#Python 入门</a>
+      
+        <a href="/tags/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/" class="print-no-link">#转录组数据分析</a>
+      
+        <a href="/tags/%E6%95%B0%E6%8D%AE%E5%8F%AF%E8%A7%86%E5%8C%96/" class="print-no-link">#数据可视化</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>RNA-seq基因表达矩阵分析实战(5)——GO与KEGG富集气泡图的美化与封装</div>
+      <div>https://aurorahiker.github.io/2026/12/22/RNA-seq基因表达矩阵分析实战-5-——GO与KEGG富集气泡图的美化与封装/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>AuroraHiker</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026-12-22</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/2026/12/09/RNA-seq%E5%9F%BA%E5%9B%A0%E8%A1%A8%E8%BE%BE%E7%9F%A9%E9%98%B5%E5%88%86%E6%9E%90%E5%AE%9E%E6%88%98-4-%E2%80%94%E2%80%94%E5%AF%8C%E9%9B%86%E5%88%86%E6%9E%90%E4%B8%8E%E6%B0%94%E6%B3%A1%E5%9B%BE%E7%BB%98%E5%88%B6/" title="RNA-seq基因表达矩阵分析实战(4)——富集分析与气泡图绘制">
+                        <span class="hidden-mobile">RNA-seq基因表达矩阵分析实战(4)——富集分析与气泡图绘制</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>
