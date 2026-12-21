@@ -50,7 +50,7 @@ print(f"筛选到 {len(deg)} 个差异基因")
 
 ### 2.1 提交基因列表并开始分析
 
-1. 打开 [DAVID Bioinformatics Resources](https://davidbioinformatics.nih.gov/)，点击 **Start Analysis**<sup><a href="#ref1">[1]</a></sup>]。注意：截至博客写作时，使用 Edge 访问 DAVID 可能存在问题；经笔者测试，使用 Google Chrome（谷歌浏览器）访问未发现异常，建议读者后续网页操作使用 Google Chrome 完成。
+1. 打开 [DAVID Bioinformatics Resources](https://davidbioinformatics.nih.gov/)，点击 **Start Analysis**<sup><a href="#ref1">[1]</a></sup>。注意：截至博客写作时，使用 Edge 访问 DAVID 可能存在问题；经笔者测试，使用 Google Chrome（谷歌浏览器）访问未发现异常，建议读者后续网页操作使用 Google Chrome 完成。
     ![DAVID Start Analysis](./转录组数据分析/DAVID-start.png)
 
 2. 打开基因列表上传入口<sup><a href="#ref2">[2]</a></sup>。
@@ -204,7 +204,6 @@ plt.show()
 
 ## 参考与引用
 
-<h2 id="references">参考与引用</h2>
 <ol class="reference-list">
   <li id="ref1">
     Huang DW, Sherman BT, Lempicki RA. Systematic and integrative analysis of large gene lists using DAVID bioinformatics resources.
