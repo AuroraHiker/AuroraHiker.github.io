@@ -1,0 +1,1055 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/image/%E9%BB%91%E6%B4%9E.png">
+  <link rel="icon" href="/image/%E9%BB%91%E6%B4%9E.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="AuroraHiker">
+  <meta name="keywords" content="技术,博客,编程,生信">
+  
+    <meta name="description" content="本系列前几篇博客对差异基因做了富集分析，并把 GO 和 KEGG 的富集结果整理成了气泡图。气泡图上的一个气泡对应一条通路或一个条目。当我们想进一步展示某条通路里有哪些基因发生了变化、这些基因又位于通路的什么位置时，就可以打开 KEGG 通路图，把差异表达的方向标注上去。 本篇沿用 fission 数据集示例：先从差异分析表中筛出 15 分钟相对 0 分钟的上调、下调基因，再把基因 ID 转换为">
+<meta property="og:type" content="article">
+<meta property="og:title" content="RNA-seq基因表达矩阵分析实战(6)——绘制 KEGG 通路图">
+<meta property="og:url" content="https://aurorahiker.github.io/2026/12/27/RNA-seq%E5%9F%BA%E5%9B%A0%E8%A1%A8%E8%BE%BE%E7%9F%A9%E9%98%B5%E5%88%86%E6%9E%90%E5%AE%9E%E6%88%98-6-%E2%80%94%E2%80%94%E7%BB%98%E5%88%B6-KEGG-%E9%80%9A%E8%B7%AF%E5%9B%BE/index.html">
+<meta property="og:site_name" content="AuroraHiker’s Code Trail">
+<meta property="og:description" content="本系列前几篇博客对差异基因做了富集分析，并把 GO 和 KEGG 的富集结果整理成了气泡图。气泡图上的一个气泡对应一条通路或一个条目。当我们想进一步展示某条通路里有哪些基因发生了变化、这些基因又位于通路的什么位置时，就可以打开 KEGG 通路图，把差异表达的方向标注上去。 本篇沿用 fission 数据集示例：先从差异分析表中筛出 15 分钟相对 0 分钟的上调、下调基因，再把基因 ID 转换为">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://aurorahiker.github.io/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/KEGG%E9%80%9A%E8%B7%AF1.png">
+<meta property="og:image" content="https://aurorahiker.github.io/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/KEGG%E9%80%9A%E8%B7%AF5.png">
+<meta property="og:image" content="https://aurorahiker.github.io/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/KEGG%E9%80%9A%E8%B7%AF4.png">
+<meta property="og:image" content="https://aurorahiker.github.io/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/KEGG%E9%80%9A%E8%B7%AF2.png">
+<meta property="og:image" content="https://aurorahiker.github.io/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/KEGG%E9%80%9A%E8%B7%AF3.png">
+<meta property="article:published_time" content="2026-12-26T19:07:00.000Z">
+<meta property="article:modified_time" content="2026-12-26T19:14:03.113Z">
+<meta property="article:author" content="AuroraHiker">
+<meta property="article:tag" content="Python 入门">
+<meta property="article:tag" content="数据可视化">
+<meta property="article:tag" content="转录组数据分析">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://aurorahiker.github.io/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/KEGG%E9%80%9A%E8%B7%AF1.png">
+  
+  
+  
+  <title>RNA-seq基因表达矩阵分析实战(6)——绘制 KEGG 通路图 - AuroraHiker’s Code Trail</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"aurorahiker.github.io","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>AuroraHiker’s Code Trail</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>首页</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>归档</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>分类</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>标签</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>关于</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>搜索</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="开灯"
+               data-label-dark="关灯">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">关灯</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="RNA-seq基因表达矩阵分析实战(6)——绘制 KEGG 通路图"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-author" aria-hidden="true"></i>
+        AuroraHiker
+      </span>
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-27 03:07" pubdate>
+          2026年12月27日 凌晨
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          9.9k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          83 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">RNA-seq基因表达矩阵分析实战(6)——绘制 KEGG 通路图</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>本系列前几篇博客对差异基因做了富集分析，并把 GO 和 KEGG 的富集结果整理成了气泡图。气泡图上的一个气泡对应一条通路或一个条目。当我们想进一步展示某条通路里有哪些基因发生了变化、这些基因又位于通路的什么位置时，就可以打开 KEGG 通路图，把差异表达的方向标注上去。</p>
+<p>本篇沿用 <code>fission</code> 数据集示例：先从差异分析表中筛出 15 分钟相对 0 分钟的上调、下调基因，再把基因 ID 转换为 KEGG 能识别的格式；最后以酵母的 MAPK 信号通路 (MAPK signaling pathway) 为例，在通路图上标识差异基因及其变化方向。</p>
+<hr>
+<h2 id="1-数据准备"><a href="#1-数据准备" class="headerlink" title="1. 数据准备"></a>1. 数据准备</h2><blockquote>
+<p>示例数据下载</p>
+<ol>
+<li><a href="/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/KEGG%E5%AF%8C%E9%9B%86%E7%A4%BA%E4%BE%8B.csv">0分钟 vs 15分钟差异基因的KEGG富集结果</a></li>
+<li><a href="/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/fission_volcano.csv">fission 差异分析结果</a></li>
+</ol>
+</blockquote>
+<p>若此前未跟随本系列做数据分析，建议先阅读此前博客并跟随练习；也可直接下载本篇示例数据，放到当前工作目录的 <code>data</code> 子目录下，然后按顺序运行本篇的 Python 代码。</p>
+<h3 id="1-1-获取差异基因表"><a href="#1-1-获取差异基因表" class="headerlink" title="1.1 获取差异基因表"></a>1.1 获取差异基因表</h3><p>本篇沿用第4篇的比较组和筛选条件。<code>padj &lt; 0.05</code> 且 <code>log2FoldChange ≥ 1</code> 的基因为上调，<code>padj &lt; 0.05</code> 且 <code>log2FoldChange ≤ −1</code> 的基因为下调。比较组是 <code>15min_vs_0min</code>，因此正负号描述的是 <strong>15 分钟相对 0 分钟</strong> 的变化方向。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">from</span> pathlib <span class="hljs-keyword">import</span> Path<br><span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd<br><br>comparison = <span class="hljs-string">&quot;15min_vs_0min&quot;</span><br>input_file = Path(<span class="hljs-string">&quot;data&quot;</span>) / <span class="hljs-string">&quot;fission_volcano.csv&quot;</span><br>output_dir = Path(<span class="hljs-string">&quot;result&quot;</span>)<br>output_dir.mkdir(exist_ok=<span class="hljs-literal">True</span>)<br><br>data = pd.read_csv(input_file)<br>deg = data.loc[<br>    (data[<span class="hljs-string">&quot;comparison&quot;</span>] == comparison)<br>    &amp; (data[<span class="hljs-string">&quot;padj&quot;</span>] &gt;= <span class="hljs-number">0</span>)<br>    &amp; (data[<span class="hljs-string">&quot;padj&quot;</span>] &lt; <span class="hljs-number">0.05</span>)<br>    &amp; (data[<span class="hljs-string">&quot;log2FoldChange&quot;</span>].<span class="hljs-built_in">abs</span>() &gt;= <span class="hljs-number">1</span>)<br>    &amp; data[<span class="hljs-string">&quot;gene_id&quot;</span>].notna(),<br>    [<span class="hljs-string">&quot;gene_id&quot;</span>, <span class="hljs-string">&quot;log2FoldChange&quot;</span>, <span class="hljs-string">&quot;padj&quot;</span>],<br>].copy()<br><br>deg[<span class="hljs-string">&quot;gene_id&quot;</span>] = deg[<span class="hljs-string">&quot;gene_id&quot;</span>].<span class="hljs-built_in">str</span>.strip().<span class="hljs-built_in">str</span>.upper()<br>deg[<span class="hljs-string">&quot;direction&quot;</span>] = <span class="hljs-string">&quot;down&quot;</span><br>deg.loc[deg[<span class="hljs-string">&quot;log2FoldChange&quot;</span>] &gt; <span class="hljs-number">0</span>, <span class="hljs-string">&quot;direction&quot;</span>] = <span class="hljs-string">&quot;up&quot;</span><br><span class="hljs-built_in">print</span>(deg[<span class="hljs-string">&quot;direction&quot;</span>].value_counts())<br></code></pre></td></tr></table></figure>
+
+<p>本例筛得 653 个差异基因，其中 277 个上调、376 个下调。保留 <code>log2FoldChange</code> 和 <code>padj</code> 两列，后续点击通路图上的基因节点时，即可回查每个基因的变化幅度和统计显著性。</p>
+<h3 id="1-2-基因名转换"><a href="#1-2-基因名转换" class="headerlink" title="1.2 基因名转换"></a>1.2 基因名转换</h3><p>差异表里的基因名，例如： <code>SPAC212.11</code>，是裂殖酵母的系统基因名称。KEGG 中对应条目的 ID 是 <code>spo:2541932</code>，其中 <code>spo</code> 是裂殖酵母的物种代码。打开 KEGG 数据库中该基因的条目页面，可以看到系统名称也记录在注释里。借助这项对应关系，就能把差异表中的基因名称转换为 KEGG 可用的 ID。</p>
+<blockquote>
+<p><a target="_blank" rel="noopener" href="https://www.kegg.jp/entry/spo:2541932">KEGG 基因条目 spo:2541932</a></p>
+</blockquote>
+<p>KEGG REST 的 <code>list/spo</code> 接口可以返回裂殖酵母的基因列表。以本博客撰写时查询到的数据为例：第一列是 KEGG 基因 ID，第二列是基因类型，第三列是染色体坐标，第四列是包含别名和功能说明的注释——该列第一个分号之前是以逗号分隔的基因别名，其中就带有 <code>SPOM_</code> 前缀的系统基因名称：</p>
+<table>
+<thead>
+<tr>
+<th>spo</th>
+<th>类型</th>
+<th>位置</th>
+<th>描述</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>spo:2541932</td>
+<td>CDS</td>
+<td>I:complement(&lt;1..5662)</td>
+<td>tlh1, SPOM_SPAC212.11; RecQ type DNA helicase</td>
+</tr>
+<tr>
+<td>spo:2542009</td>
+<td>CDS</td>
+<td>I:12158..12994</td>
+<td>SPOM_SPAC212.08C; GPI anchored protein</td>
+</tr>
+<tr>
+<td>spo:9407254</td>
+<td>CDS</td>
+<td>I:15855..16226</td>
+<td>SPOM_SPAC212.12; GPI-anchored protein</td>
+</tr>
+<tr>
+<td>spo:3361375</td>
+<td>CDS</td>
+<td>I:join(18072..18306,18349..18557)</td>
+<td>SPOM_SPAC212.06C; DNA helicase-like protein</td>
+</tr>
+<tr>
+<td>spo:2541911</td>
+<td>CDS</td>
+<td>I:join(21587..22076,22132..22508)</td>
+<td>SPOM_SPAC212.04C; uncharacterized protein</td>
+</tr>
+<tr>
+<td>spo:2542026</td>
+<td>CDS</td>
+<td>I:complement(23589..23978)</td>
+<td>SPOM_SPAC212.03; uncharacterized protein</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><a target="_blank" rel="noopener" href="https://rest.kegg.jp/list/spo">KEGG REST 基因列表</a><br><a target="_blank" rel="noopener" href="https://www.kegg.jp/kegg/rest/keggapi.html">KEGG REST API 文档</a></p>
+<p>为便于各位读者复现，本篇博客使用的 KEGG REST 基因列表可通过以下链接下载：<br><a href="/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/kegg_spo.tsv">KEGG REST 基因列表</a></p>
+</blockquote>
+<p>因此基因转换的思路为：</p>
+<ul>
+<li>取注释中第一个分号之前的部分，按逗号拆开，在别名中找出带 <code>SPOM_</code> 前缀的系统名称；</li>
+<li>去掉 <code>SPOM_</code> 前缀并统一大小写后，与差异表的 <code>gene_id</code> 合并。</li>
+</ul>
+<ol>
+<li><p>读取映射表</p>
+<ul>
+<li><p>直接读取 KEGG 数据库中的映射表：</p>
+  <figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs python">kegg_genes = pd.read_csv(<br>    <span class="hljs-string">&quot;https://rest.kegg.jp/list/spo&quot;</span>,<br>    sep=<span class="hljs-string">&quot;\t&quot;</span>,<br>    header=<span class="hljs-literal">None</span>,<br>    names=[<span class="hljs-string">&quot;kegg_id&quot;</span>, <span class="hljs-string">&quot;entry_type&quot;</span>, <span class="hljs-string">&quot;location&quot;</span>, <span class="hljs-string">&quot;description&quot;</span>],<br>    dtype=<span class="hljs-built_in">str</span>,<br>)<br></code></pre></td></tr></table></figure>
+</li>
+<li><p>或打开下载好的映射表 (加载速度更快)：</p>
+  <figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs python">kegg_genes = pd.read_csv(<br>    <span class="hljs-string">&quot;../data/kegg_spo.tsv&quot;</span>,<br>    sep=<span class="hljs-string">&quot;\t&quot;</span>,<br>    header=<span class="hljs-literal">None</span>,<br>    names=[<span class="hljs-string">&quot;kegg_id&quot;</span>, <span class="hljs-string">&quot;entry_type&quot;</span>, <span class="hljs-string">&quot;location&quot;</span>, <span class="hljs-string">&quot;description&quot;</span>],<br>    dtype=<span class="hljs-built_in">str</span>,<br>)<br></code></pre></td></tr></table></figure></li>
+</ul>
+</li>
+<li><p>整理 KEGG 映射表</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-comment"># 取第一个分号前的部分，按逗号拆开，得到别名列表</span><br>kegg_genes[<span class="hljs-string">&quot;alias&quot;</span>] = (<br>    kegg_genes[<span class="hljs-string">&quot;description&quot;</span>].<span class="hljs-built_in">str</span>.split(<span class="hljs-string">&quot;;&quot;</span>, n=<span class="hljs-number">1</span>).<span class="hljs-built_in">str</span>[<span class="hljs-number">0</span>].<span class="hljs-built_in">str</span>.split(<span class="hljs-string">&quot;,&quot;</span>)<br>)<br><span class="hljs-comment"># pandas.DataFrame.explode 可将嵌套数据结构 (如列表) 扩展为独立行，同时保持与其他列的关系。</span><br>aliases = kegg_genes[[<span class="hljs-string">&quot;kegg_id&quot;</span>, <span class="hljs-string">&quot;alias&quot;</span>]].explode(<span class="hljs-string">&quot;alias&quot;</span>)<br><span class="hljs-comment"># str.upper()统一字母为大写</span><br>aliases[<span class="hljs-string">&quot;alias&quot;</span>] = aliases[<span class="hljs-string">&quot;alias&quot;</span>].<span class="hljs-built_in">str</span>.strip().<span class="hljs-built_in">str</span>.upper()<br><br><span class="hljs-comment"># 去掉前缀，得到系统基因名称</span><br>mapping = aliases.loc[aliases[<span class="hljs-string">&quot;alias&quot;</span>].<span class="hljs-built_in">str</span>.startswith(<span class="hljs-string">&quot;SPOM_&quot;</span>, na=<span class="hljs-literal">False</span>)].copy()<br>mapping[<span class="hljs-string">&quot;gene_id&quot;</span>] = mapping[<span class="hljs-string">&quot;alias&quot;</span>].<span class="hljs-built_in">str</span>.removeprefix(<span class="hljs-string">&quot;SPOM_&quot;</span>)<br>mapping = mapping[[<span class="hljs-string">&quot;gene_id&quot;</span>, <span class="hljs-string">&quot;kegg_id&quot;</span>]].drop_duplicates()<br><br><span class="hljs-comment"># 一个系统名称若对应多个 KEGG ID，先记录候选项，输出文件待人工核查。</span><br><span class="hljs-comment"># 截至发稿，暂未发现一对多的映射。</span><br>ambiguous = mapping[<span class="hljs-string">&quot;gene_id&quot;</span>].duplicated(keep=<span class="hljs-literal">False</span>)<br>mapping.loc[ambiguous].to_csv(<br>    output_dir / <span class="hljs-string">&quot;fission_kegg_ambiguous_ids.csv&quot;</span>, index=<span class="hljs-literal">False</span><br>)<br></code></pre></td></tr></table></figure>
+</li>
+<li><p>基因名映射表</p>
+ <figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-comment"># 去掉待核查重复项</span><br>unique_mapping = mapping.loc[~ambiguous]<br><br><span class="hljs-comment"># 映射</span><br>mapped = deg.merge(unique_mapping, on=<span class="hljs-string">&quot;gene_id&quot;</span>, how=<span class="hljs-string">&quot;left&quot;</span>, validate=<span class="hljs-string">&quot;one_to_one&quot;</span>)<br>mapped.to_csv(output_dir / <span class="hljs-string">f&quot;<span class="hljs-subst">&#123;comparison&#125;</span>_kegg_mapping.csv&quot;</span>, index=<span class="hljs-literal">False</span>)<br><span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;有唯一对应关系的基因数：<span class="hljs-subst">&#123;mapped[<span class="hljs-string">&#x27;kegg_id&#x27;</span>].notna().<span class="hljs-built_in">sum</span>()&#125;</span>&quot;</span>)<br><span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;待核查的基因数：<span class="hljs-subst">&#123;mapped[<span class="hljs-string">&#x27;kegg_id&#x27;</span>].isna().<span class="hljs-built_in">sum</span>()&#125;</span>&quot;</span>)<br></code></pre></td></tr></table></figure></li>
+</ol>
+<p>在本次查询到的 KEGG 基因列表中，653 个差异基因有 490 个获得了唯一的 KEGG ID，其余 163 个待核查。KEGG 数据库会不定期更新，请以各位读者实际运行时的统计结果为准。</p>
+<p>如果映射结果中 <code>kegg_id</code> 为空，可以用原始系统名称手动回查 KEGG，或查阅所用物种的注释文件；空值也可能来自别名格式差异或一对多的对应关系。展示其他物种的数据时，应按该物种的原始 ID 类型重新建立对应表。</p>
+<hr>
+<h2 id="2-绘制-KEGG-通路图"><a href="#2-绘制-KEGG-通路图" class="headerlink" title="2. 绘制 KEGG 通路图"></a>2. 绘制 KEGG 通路图</h2><h3 id="2-1-匹配目标通路的差异基因"><a href="#2-1-匹配目标通路的差异基因" class="headerlink" title="2.1 匹配目标通路的差异基因"></a>2.1 匹配目标通路的差异基因</h3><p>若从富集结果出发，可先根据其中的通路编号或名称，到 KEGG 查找对应的物种版本通路。物种版本的编号由物种代码加五位通路编号组成，例如 <code>spo04011</code> 就是裂殖酵母 (物种代码 <code>spo</code>) 的 <strong>MAPK signaling pathway - yeast</strong> (通路编号 <code>04011</code>) 。本篇用它演示如何在通路图上同时展示上调和下调基因，并用渐变色标识差异倍数。</p>
+<blockquote>
+<p><a target="_blank" rel="noopener" href="https://www.kegg.jp/pathway/spo04011">KEGG 裂殖酵母 MAPK 信号通路</a></p>
+<p>为便于各位读者复现，本篇博客使用的 MAPK 信号通路基因列表可通过以下链接下载：<br><a href="/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/kegg_MAPK.tsv">MAPK 信号通路基因列表</a></p>
+</blockquote>
+<p>用 KEGG REST 的 <code>link/spo/spo04011</code> 可以查询这张通路图关联的基因，再与 1.2 节的映射表取交集，以便核对。</p>
+<ul>
+<li><p>直接从数据库中获取：</p>
+  <figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs python">pathway_id = <span class="hljs-string">&quot;spo04011&quot;</span><br>pathway_genes = pd.read_csv(<br>    <span class="hljs-string">f&quot;https://rest.kegg.jp/link/spo/<span class="hljs-subst">&#123;pathway_id&#125;</span>&quot;</span>,<br>    sep=<span class="hljs-string">&quot;\t&quot;</span>,<br>    header=<span class="hljs-literal">None</span>,<br>    names=[<span class="hljs-string">&quot;pathway_id&quot;</span>, <span class="hljs-string">&quot;kegg_id&quot;</span>],<br>    dtype=<span class="hljs-built_in">str</span>,<br>)<br></code></pre></td></tr></table></figure>
+</li>
+<li><p>或读取下载好的 MAPK 信号通路基因列表:</p>
+  <figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs python">pathway_id = <span class="hljs-string">&quot;spo04011&quot;</span><br>pathway_genes = pd.read_csv(<br>    <span class="hljs-string">&quot;../data/kegg_MAPK.tsv&quot;</span>,<br>    sep=<span class="hljs-string">&quot;\t&quot;</span>,<br>    header=<span class="hljs-literal">None</span>,<br>    names=[<span class="hljs-string">&quot;pathway_id&quot;</span>, <span class="hljs-string">&quot;kegg_id&quot;</span>],<br>    dtype=<span class="hljs-built_in">str</span>,<br>)<br></code></pre></td></tr></table></figure></li>
+</ul>
+<p>取目标通路与差异基因列表交集:</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs python">hits = mapped.loc[mapped[<span class="hljs-string">&quot;kegg_id&quot;</span>].isin(pathway_genes[<span class="hljs-string">&quot;kegg_id&quot;</span>])].copy()<br><span class="hljs-keyword">if</span> hits.empty:<br>    <span class="hljs-keyword">raise</span> ValueError(<span class="hljs-string">&quot;本通路没有匹配到差异基因，请核对通路编号和映射表。&quot;</span>)<br><br><span class="hljs-built_in">print</span>(hits[[<span class="hljs-string">&quot;gene_id&quot;</span>, <span class="hljs-string">&quot;kegg_id&quot;</span>, <span class="hljs-string">&quot;log2FoldChange&quot;</span>, <span class="hljs-string">&quot;direction&quot;</span>]])<br>hits.to_csv(output_dir / <span class="hljs-string">f&quot;<span class="hljs-subst">&#123;comparison&#125;</span>_<span class="hljs-subst">&#123;pathway_id&#125;</span>_genes.csv&quot;</span>, index=<span class="hljs-literal">False</span>)<br></code></pre></td></tr></table></figure>
+
+<p>共 11 个差异基因匹配到 <code>spo04011</code>，其中上调 6 个、下调 5 个：</p>
+<table>
+<thead>
+<tr>
+<th>gene_id</th>
+<th>kegg_id</th>
+<th>log2FoldChange</th>
+<th>direction</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SPAC1F5.04C</td>
+<td>spo:2541603</td>
+<td>-1.540293</td>
+<td>down</td>
+</tr>
+<tr>
+<td>SPAC22H10.07</td>
+<td>spo:2541726</td>
+<td>-1.326708</td>
+<td>down</td>
+</tr>
+<tr>
+<td>SPAC21E11.03C</td>
+<td>spo:2542047</td>
+<td>2.734571</td>
+<td>up</td>
+</tr>
+<tr>
+<td>SPAC31G5.09C</td>
+<td>spo:2542474</td>
+<td>-2.212426</td>
+<td>down</td>
+</tr>
+<tr>
+<td>SPAC17A2.13C</td>
+<td>spo:2542252</td>
+<td>1.061751</td>
+<td>up</td>
+</tr>
+<tr>
+<td>SPBC409.07C</td>
+<td>spo:2541055</td>
+<td>-1.369532</td>
+<td>down</td>
+</tr>
+<tr>
+<td>SPBC29B5.01</td>
+<td>spo:2540329</td>
+<td>1.262506</td>
+<td>up</td>
+</tr>
+<tr>
+<td>SPBC215.05</td>
+<td>spo:2540455</td>
+<td>1.848601</td>
+<td>up</td>
+</tr>
+<tr>
+<td>SPBC32H8.07</td>
+<td>spo:2539974</td>
+<td>1.350206</td>
+<td>up</td>
+</tr>
+<tr>
+<td>SPBC23E6.09</td>
+<td>spo:2540656</td>
+<td>-1.632689</td>
+<td>down</td>
+</tr>
+<tr>
+<td>SPCC757.07C</td>
+<td>spo:2539418</td>
+<td>4.489390</td>
+<td>up</td>
+</tr>
+</tbody></table>
+<h3 id="2-2-基于差异倍数设置绘图颜色"><a href="#2-2-基于差异倍数设置绘图颜色" class="headerlink" title="2.2 基于差异倍数设置绘图颜色"></a>2.2 基于差异倍数设置绘图颜色</h3><p>KEGG Mapper Color 接收两列数据，列之间用制表符分隔：第一列填 KEGG ID，第二列按 <code>背景色,前景色</code> 填写，逗号两侧不留空格。</p>
+<blockquote>
+<p><a target="_blank" rel="noopener" href="https://www.kegg.jp/kegg/mapper/color.html">KEGG Mapper Color 输入格式</a></p>
+</blockquote>
+<p>本文用红色和蓝色区分方向，但把颜色深浅和差异倍数挂钩——|log2FoldChange| 越大，颜色越深。这样通路图上不仅能看出变化方向，还能一眼比较变化幅度。前景色统一用黑色。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">import</span> matplotlib <span class="hljs-keyword">as</span> mpl<br><span class="hljs-keyword">from</span> matplotlib.colors <span class="hljs-keyword">import</span> LinearSegmentedColormap, TwoSlopeNorm<br><br>direction_count = hits.groupby(<span class="hljs-string">&quot;kegg_id&quot;</span>)[<span class="hljs-string">&quot;direction&quot;</span>].nunique()<br><span class="hljs-keyword">if</span> (direction_count &gt; <span class="hljs-number">1</span>).<span class="hljs-built_in">any</span>():<br>    <span class="hljs-keyword">raise</span> ValueError(<span class="hljs-string">&quot;同一个 KEGG ID 出现两个方向，请先核对原始基因和映射。&quot;</span>)<br><br><span class="hljs-comment"># 同一个 KEGG ID 对应多个差异基因时，取 log2FoldChange 的均值</span><br>lfc_per_kegg = hits.groupby(<span class="hljs-string">&quot;kegg_id&quot;</span>)[<span class="hljs-string">&quot;log2FoldChange&quot;</span>].mean()<br><br><span class="hljs-comment"># ---------- 第 1 步：定标尺 (把差异倍数归一化)  ----------</span><br><span class="hljs-comment"># TwoSlopeNorm 把 log2FoldChange 线性映射到 [-1, 1] 区间：</span><br><span class="hljs-comment">#     0   → 0     (不变化的基因，对应色带正中间，即白色) </span><br><span class="hljs-comment">#     +3  → +1    (上调到顶，取色带红端最深处) </span><br><span class="hljs-comment">#     -3  → -1    (下调到顶，取色带蓝端最深处) </span><br><br>norm = TwoSlopeNorm(vmin=-<span class="hljs-number">3</span>, vcenter=<span class="hljs-number">0</span>, vmax=<span class="hljs-number">3</span>)<br><br><span class="hljs-comment"># ---------- 第 2 步：定色带 (红—白—蓝，深度封顶)  ----------</span><br><span class="hljs-comment"># RdBu_r 原始色带：位置 0 是最深的红，0.5 是白，1 是最深的蓝，</span><br><span class="hljs-comment"># 两端的颜色太深，配上黑色文字会看不清。</span><br><span class="hljs-comment"># 这里在 0.15、0.5、0.85 三个位置各取一色，重新拼一条色带：</span><br>base = mpl.colormaps[<span class="hljs-string">&quot;RdBu_r&quot;</span>]<br>cmap = LinearSegmentedColormap.from_list(<span class="hljs-string">&quot;RdBu_mid&quot;</span>, base([<span class="hljs-number">0.15</span>, <span class="hljs-number">0.5</span>, <span class="hljs-number">0.85</span>]))<br><br><span class="hljs-comment"># ---------- 函数：实现单个 log2FoldChange → 十六进制颜色 ----------</span><br><span class="hljs-keyword">def</span> <span class="hljs-title function_">fc_to_color</span>(<span class="hljs-params">lfc</span>):<br>    <span class="hljs-comment"># 截断到 [-3, 3]：超过 ±3 的基因统一用最深色，两侧规则相同</span><br>    lfc = <span class="hljs-built_in">min</span>(<span class="hljs-built_in">max</span>(lfc, -<span class="hljs-number">3</span>), <span class="hljs-number">3</span>)<br>    <span class="hljs-comment"># 归一化到 [-1, 1]，再从色带上查出 RGB 三个 0~1 的小数</span><br>    r, g, b, _ = cmap(norm(lfc))<br>    <span class="hljs-comment"># 乘 255 取整，拼成 KEGG Mapper 需要的 &quot;#RRGGBB&quot; 格式</span><br>    <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;#&#123;:02X&#125;&#123;:02X&#125;&#123;:02X&#125;&quot;</span>.<span class="hljs-built_in">format</span>(<span class="hljs-built_in">round</span>(r * <span class="hljs-number">255</span>), <span class="hljs-built_in">round</span>(g * <span class="hljs-number">255</span>), <span class="hljs-built_in">round</span>(b * <span class="hljs-number">255</span>))<br><br><span class="hljs-comment"># ---------- 第 3 步：写出着色文件 ----------</span><br><span class="hljs-comment"># 第二列为 &quot;背景色,前景色&quot;：背景色按差异倍数渐变，前景色统一黑色</span><br>color_file = output_dir / <span class="hljs-string">f&quot;<span class="hljs-subst">&#123;comparison&#125;</span>_<span class="hljs-subst">&#123;pathway_id&#125;</span>_colors.txt&quot;</span><br>mapper_input = pd.DataFrame(&#123;<br>    <span class="hljs-string">&quot;kegg_id&quot;</span>: lfc_per_kegg.index,<br>    <span class="hljs-string">&quot;color&quot;</span>: lfc_per_kegg.<span class="hljs-built_in">map</span>(fc_to_color) + <span class="hljs-string">&quot;,#000000&quot;</span>,<br>&#125;)<br>mapper_input.to_csv(color_file, sep=<span class="hljs-string">&quot;	&quot;</span>, index=<span class="hljs-literal">False</span>, header=<span class="hljs-literal">False</span>)<br><span class="hljs-built_in">print</span>(color_file)<br></code></pre></td></tr></table></figure>
+
+<p><img src="/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/KEGG%E9%80%9A%E8%B7%AF1.png" srcset="/img/loading.gif" lazyload alt="spo04011 MAPK signaling pathway - yeast 通路着色文件"></p>
+<h3 id="2-3-在-KEGG-Mapper-中制作并保存通路图"><a href="#2-3-在-KEGG-Mapper-中制作并保存通路图" class="headerlink" title="2.3 在 KEGG Mapper 中制作并保存通路图"></a>2.3 在 KEGG Mapper 中制作并保存通路图</h3><ol>
+<li><p>打开 <a target="_blank" rel="noopener" href="https://www.kegg.jp/kegg/mapper/color.html">KEGG Mapper Color</a> 页面，选择 <strong>other org</strong>，在旁边输入 <code>spo</code>。</p>
+</li>
+<li><p>粘贴 2.2 节生成的着色文件内容，也可以用 <strong>Or upload file</strong> 直接上传着色文件。</p>
+</li>
+<li><p>勾选 <strong>Use uncolored diagrams</strong>，让底图使用未着色版本；同时勾选 <strong>Split boxes for multi-coloring</strong>，这样一个方框内包含多种配色时，会在图上把方框拆分着色。</p>
+<p><img src="/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/KEGG%E9%80%9A%E8%B7%AF5.png" srcset="/img/loading.gif" lazyload alt="数据导入界面"></p>
+</li>
+<li><p>点击 <strong>Exec</strong>。结果页会列出包含输入基因的所有通路，找到并打开 **MAPK signaling pathway - yeast (spo04011) **。</p>
+<p><img src="/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/KEGG%E9%80%9A%E8%B7%AF4.png" srcset="/img/loading.gif" lazyload alt="通路选择界面"></p>
+</li>
+<li><p>点击带颜色的方框，或将鼠标停在方框上，即可查看该条目包含哪些基因。可用 2.1 节的匹配结果文件 <code>15min_vs_0min_spo04011_genes.csv</code>，逐一核对基因的 ID、变化方向和差异倍数。</p>
+</li>
+<li><p>通过页面上方的 <code>Download</code> 选项选择格式保存通路图。保存后应检查结果是否保留了红蓝标记：如果浏览器下载的是未着色的原始底图，可以先用浏览器的打印预览确认色块，再把当前着色页面另存为 PDF。</p>
+<p><img src="/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/KEGG%E9%80%9A%E8%B7%AF2.png" srcset="/img/loading.gif" lazyload alt="Download 选项"></p>
+</li>
+</ol>
+<h3 id="2-4-结果与解读"><a href="#2-4-结果与解读" class="headerlink" title="2.4 结果与解读"></a>2.4 结果与解读</h3><p><img src="/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/KEGG%E9%80%9A%E8%B7%AF3.png" srcset="/img/loading.gif" lazyload alt="MAPK 通路绘图效果"></p>
+<p><strong>图上的方框标签为酿酒酵母基因名。</strong> KEGG 04011 通路图以酿酒酵母为骨架绘制，裂殖酵母基因按同源关系映射到相应方框；鼠标悬停或点击方框时弹出的，才是用于着色的 spo 基因 ID。因此，解读时需区分“框名” (如 Sko1) 与“框内基因” (如 spo 的 <code>atf1</code>、<code>pcr1</code>) 。建议对照 2.1 节导出的 <code>15min_vs_0min_spo04011_genes.csv</code> 逐框核对。</p>
+<p><strong>一个方框可对应多个基因；以 Sko1 为例，该框被拆分为粉色和红色两半。</strong> 该框在 KEGG 条目中登记了两个基因：<code>atf1</code> (spo:2540329) 和 <code>pcr1</code> (spo:2542047) ，二者均为 ATF&#x2F;CREB 家族转录因子。两者在本比较组中均上调，但幅度不同：<code>atf1</code> 的 log2FoldChange 约为 1.26，对应浅粉色；<code>pcr1</code> 约为 2.73，对应更深的红色。勾选 <strong>Split boxes for multi-coloring</strong> 后，方框会按基因拆分着色。这正是渐变方案的价值所在：同一位置上两个基因方向一致但幅度不同；若采用固定红蓝双色，这一信息就会丢失。值得一提的是，<code>atf1</code> 是酿酒酵母 Sko1 (受 Hog1 MAPK 调控的 ATF&#x2F;CREB 因子) 的同源基因，而该框在通路中恰好位于渗透胁迫应答的转录调控位置，与山梨醇处理相呼应。</p>
+<p><strong>一个基因也可能出现在多个位置。</strong> <code>spk1</code> (spo:2542474，MAP 激酶，log2FoldChange 约为 −2.21) 同时挂在 Fus3 和 Kss1 两个框上。因此，KEGG 通路图中的色块数与命中基因数未必相等。</p>
+<p>无色节点仅说明本次着色输入未命中该位置；原因可能是基因未通过差异表达阈值、缺少可用的检验结果，或 ID 未能映射到 KEGG。需回到原始差异表和 1.2 节的映射结果加以区分。</p>
+<p>图注可写为：“裂殖酵母 MAPK 信号通路 (spo04011) ，方框标签为酿酒酵母同源基因名。红色和蓝色分别标记 15 分钟相对 0 分钟上调与下调的基因，颜色越深表示差异倍数越大 (|log2FC| &#x3D; 3 处封顶) ；筛选条件为调整后 P 值 &lt; 0.05 且 |log2FC| ≥ 1。”如需进一步讨论胁迫应答的信号转导，可结合采样设计、胁迫表型和关键蛋白磷酸化证据展开。</p>
+<hr>
+<p>本文以裂殖酵母 MAPK 信号通路为例，完成了 KEGG 通路图的可视化展示。至此，“富集分析 → 气泡图 → 通路图”的可视化链条已完整：气泡图回答“哪些通路显著受影响”，通路图回答“通路中哪些基因发生变化、变化方向如何、变化幅度多大”。换物种或换比较组时，只需重建 ID 映射表并调整色阶范围，整套流程即可直接复用。</p>
+<p>若各位读者在复现过程中遇到 bug，有更好的整理思路或对本系列后续更新的建议，抑或发现本教程尚有可优化之处，欢迎发送邮件至 <a href="mailto:&#x61;&#x75;&#114;&#111;&#x72;&#97;&#104;&#105;&#107;&#101;&#x72;&#64;&#49;&#x36;&#51;&#x2e;&#99;&#x6f;&#x6d;">aurorahiker@163.com</a> 与笔者交流。本系列后续如有新的绘图需求或读者反馈较多的问题，笔者会不定期增补；此外，笔者也将恢复分子对接系列的更新，敬请期待。</p>
+<hr>
+<h2 id="参考与引用"><a href="#参考与引用" class="headerlink" title="参考与引用"></a>参考与引用</h2><ol>
+<li>Kanehisa, M.I.; Los Alamos sequence analysis package for nucleic acids and proteins. Nucleic Acids Res. 10, 183-196 (1982).</li>
+<li>Kanehisa, M., Klein, P., Greif, P., and DeLisi, C.; Computer analysis and structure prediction of nucleic acids and proteins. Nucleic Acids Res. 12, 417-428 (1984).</li>
+<li>Fujibuchi, W., Goto, S., Migimatsu, H., Uchiyama, I., Ogiwara, A., Akiyama, Y., and Kanehisa, M.; DBGET&#x2F;LinkDB: an integrated database retrieval system. Pacific Symp. Biocomputing 1998, 683-694 (1997).</li>
+<li>Kanehisa, M.; Linking databases and organisms: GenomeNet resources in Japan. Trends Biochem Sci. 22, 442-444 (1997).</li>
+</ol>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/RNA-seq%E5%9F%BA%E5%9B%A0%E8%A1%A8%E8%BE%BE%E7%9F%A9%E9%98%B5%E5%88%86%E6%9E%90%E5%AE%9E%E6%88%98/" class="category-chain-item">RNA-seq基因表达矩阵分析实战</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/Python-%E5%85%A5%E9%97%A8/" class="print-no-link">#Python 入门</a>
+      
+        <a href="/tags/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/" class="print-no-link">#转录组数据分析</a>
+      
+        <a href="/tags/%E6%95%B0%E6%8D%AE%E5%8F%AF%E8%A7%86%E5%8C%96/" class="print-no-link">#数据可视化</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>RNA-seq基因表达矩阵分析实战(6)——绘制 KEGG 通路图</div>
+      <div>https://aurorahiker.github.io/2026/12/27/RNA-seq基因表达矩阵分析实战-6-——绘制-KEGG-通路图/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>AuroraHiker</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026-12-27</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/2026/12/26/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80%EF%BC%9A%E8%B7%AF%E5%BE%84%E8%B7%AF%E5%BE%84%E4%B8%8E%E7%8E%AF%E5%A2%83%E5%8F%98%E9%87%8F/" title="计算机基础：路径与环境变量">
+                        <span class="hidden-mobile">计算机基础：路径与环境变量</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>
